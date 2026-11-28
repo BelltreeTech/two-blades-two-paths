@@ -2,6 +2,7 @@ import { portraitDirections } from '../data/portrait'
 import { attachWeather } from './ParticleEngine'
 import { attachChapterVista } from './chapterVista'
 import { playOnEntry } from './scenePlayback'
+import { bindRiverFlight } from '../components/RiverFlight'
 import { between, steadyTravel } from './sceneTransition'
 
 // An optional plate that arrives after its entrance can take part on the
@@ -17,6 +18,7 @@ export function attachPortraitTimeline(scene: HTMLElement, id: number) {
   const weather = canvas && attachWeather(canvas, stage, shot)
   const vista = attachChapterVista(scene, id)
   const ridge = stage.querySelector<HTMLElement>('.opening-ridgeline')
+  const flight = ridge && bindRiverFlight(stage, false)
   const practice = shot.memory && stage.querySelector<HTMLImageElement>('.memory-exposure')
   const dawn = shot.memory && stage.querySelector<HTMLImageElement>('.memory-sky')
   const [focusX, focus] = shot.focus.split(' ').map(part => Number.parseFloat(part) / 100)
@@ -33,6 +35,7 @@ export function attachPortraitTimeline(scene: HTMLElement, id: number) {
         (shot.pan[1] * travel).toFixed(3) + '%) scale(' + scale.toFixed(5) + ')'
       stage.style.setProperty('--cinematic-progress', progress.toFixed(5))
       vista?.paint(progress)
+      flight?.(progress)
       if (ridge) {
         const landing = between(progress, .04, .56)
         ridge.style.setProperty('--ridge-scale', (1.68 - .68 * landing).toFixed(4))

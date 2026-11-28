@@ -1,3 +1,5 @@
+@import './panorama-posters.css';
+
 /* The strip and every illustration reserve their final proportions before an
    image is fetched. All reading, including the second beat, is native flow. */
 .strip-masthead, .portrait-reader, .portrait-stage { background: var(--night); }
@@ -16,6 +18,53 @@
 }
 .portrait-heading h1 { margin: .14em 0 0 -.028em; }
 .portrait-heading h2 { margin: .26em 0 0; }
+.panorama-window { display: block; position: relative; isolation: isolate; overflow: hidden; pointer-events: none; }
+.panorama-window img { display: block; position: absolute; user-select: none; pointer-events: none; }
+.panorama-poster, .panorama-plate { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.panorama-poster { display: block; position: absolute; background-size: cover; }
+.panorama-poster, .panorama-plate { transform-origin: var(--panorama-focus); }
+@media (prefers-reduced-motion: no-preference) {
+  .panorama-poster { transform: var(--panorama-first-pose); }
+}
+.panorama-plate:not([data-ready="true"]) { visibility: hidden; }
+.panorama-foreground { opacity: 0; }
+.river-flight, .river-flight-path { display: block; position: absolute; inset: 0; pointer-events: none; }
+.river-flight-path { opacity: 0; }
+.river-flight-path i { display: block; aspect-ratio: 1; background-size: 300% 100%; background-repeat: no-repeat; }
+.panorama-air {
+  position: absolute; inset: 0 -27%; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse 33% 9% at 40% 57%, #eee3e5b5, transparent),
+    radial-gradient(ellipse 25% 6% at 65% 68%, #d9e3f1ad, transparent);
+}
+.panorama-window .cherry-bough {
+  width: 44%; height: auto; top: -7%; left: -4%; transform-origin: 0 10%;
+}
+.panorama-window .pavilion-silk {
+  height: 104%; width: auto; right: -3%; top: -15%; transform-origin: 63% 1%;
+}
+[data-panorama="verdict"] .cherry-bough { left: auto; right: -4%; scale: -1 1; }
+[data-panorama="open-court"] .pavilion-silk { right: auto; left: -7%; }
+.chapter-opening:not(.opening) .portrait-heading { padding-top: clamp(100px, 41vw, 192px); }
+.portrait-heading > .panorama-window { position: absolute; z-index: -1; inset: 0 0 auto; height: clamp(118px, 46vw, 211px); }
+.portrait-heading > .panorama-window::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, var(--night), transparent 18%, transparent 62%, var(--night) 99%);
+}
+.opening .portrait-heading { isolation: isolate; }
+.opening .portrait-heading > .panorama-window {
+  inset: 0; height: auto; mask-image: linear-gradient(180deg, transparent, #000 20%, #000 67%, transparent 99%);
+}
+.opening .portrait-heading > .panorama-window::after {
+  background: linear-gradient(90deg, #12172af7, #171c32e8 32%, #182033b8 63%, #17203320 95%),
+    linear-gradient(0deg, #151b2f 0%, #151b2fc9 23%, transparent 48%);
+}
+.opening .panorama-window .cherry-bough { left: auto; right: -7%; scale: -1 1; width: 45%; top: -4%; }
+[data-panorama="home-valley"] {
+  width: 100%; aspect-ratio: 2.45; margin: 0 auto; background: var(--night);
+  mask-image: linear-gradient(180deg, transparent 7px, #000 17%, #000 78%, transparent calc(100% - 9px));
+}
+[data-panorama="home-valley"] .cherry-bough { width: 51%; top: -8%; }
+[data-effect="ending"] [data-beat="2"] { background: var(--night); border-top: 8px solid var(--night); }
 .chapter-opening:not(.opening) .portrait-heading { isolation: isolate; }
 .chapter-vista {
   position: absolute; z-index: -1; inset: 0; overflow: clip; pointer-events: none;
