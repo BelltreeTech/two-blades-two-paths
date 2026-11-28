@@ -89,27 +89,128 @@ test('errors from an illustration and a different module leave the cinematic rea
 
 test('a failed entry reopens the saved passage even when the initial link named another scene', async ({ page, hasTouch }) => {
   const entry = await entryURL(page)
-  for (const fragment of ['', '#scene-06']) {
-    await page.goto('./?restore=' + (fragment ? 'linked' : 'cover') + fragment)
+  for (const { query, fragment, scene } of [
+    { query: 'cover', fragment: '', scene: '13' },
+    { query: 'linked', fragment: '#scene-06', scene: '13' },
+    { query: 'same', fragment: '#scene-06', scene: '06' },
+  ]) {
+    await page.goto('./?restore=' + query + fragment)
     await expect(page.locator('[data-current-scene]')).toHaveCount(1)
     await page.evaluate(() => document.fonts.ready)
-    const words = page.locator('#scene-13 .beat-text').first()
+    const section = page.locator('#scene-' + scene)
+    const words = section.locator('.beat-text').last()
     // A reader's first gesture cancels pending alignment to the chapter link.
     if (hasTouch) await page.touchscreen.tap(55, 145)
     else await page.mouse.click(55, 145)
     await words.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await expect.poll(() => page.evaluate(() => history.state?.twoBladesReading?.scene)).toBe('scene-13')
+    await expect.poll(() => page.evaluate(() => {
+      const place = history.state?.twoBladesReading
+      return place?.y === scrollY ? place.scene : null
+    })).toBe('scene-' + scene)
     const before = await words.evaluate(el => el.getBoundingClientRect().top)
-    await page.route(entry, route => route.fulfill({ status: 503, body: '' }), { times: 1 })
-    await page.route('**/portrait/13.webp', route => route.fulfill({ status: 503, body: '' }), { times: 1 })
-    await page.reload()
-    await page.evaluate(() => document.fonts.ready)
+    const restoredURL = new URL(page.url())
+    expect(restoredURL.hash).toBe(fragment)
+    if (fragment !== '#scene-' + scene) restoredURL.hash = ''
+    const restoredAddress = restoredURL.pathname + restoredURL.search + restoredURL.hash
+    const entryId = await page.evaluate(() => {
+      history.replaceState({ ...history.state, readerBookmark: true }, '')
+      return history.state.twoBladesEntry
+    })
+    const image = section.locator('.scene-image')
+    const previewURL = new RegExp('/portrait/preview/' + scene + '\\.webp$')
+    let release!: () => void
+    const held = new Promise<void>(resolve => { release = resolve })
+    await page.route(entry, async route => {
+      if (fragment) await held
+      await route.fulfill({ status: 503, body: '' })
+    }, { times: 1 })
+    await page.route('**/portrait/' + scene + '.webp', route => route.fulfill({ status: 503, body: '' }), { times: 1 })
+    try {
+      await page.reload({ waitUntil: 'commit' })
+      if (fragment) {
+        // Restore the static passage and allow WebKit to paint it before the
+        // late module error completes navigation and reapplies a stale link.
+        await expect(image).toHaveAttribute('src', previewURL)
+        await image.evaluate(img => (img as HTMLImageElement).decode())
+        await expect(words).toBeInViewport()
+      }
+    } finally { release() }
+    await page.waitForLoadState('load')
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+    })
     await expect(page.locator('[data-current-scene]')).toHaveCount(0)
     await expect.poll(async () => Math.abs(await words.evaluate(el => el.getBoundingClientRect().top) - before)).toBeLessThan(3)
-    const image = page.locator('#scene-13 .scene-image')
+    expect(await page.evaluate(() => {
+      const state = history.state
+      const stored = JSON.parse(sessionStorage.getItem('two-blades:reading:' + state.twoBladesEntry)!)
+      return [location.pathname + location.search + location.hash, state.twoBladesEntry,
+        state.readerBookmark, state.twoBladesReading.address, stored[0]]
+    })).toEqual([restoredAddress, entryId, true, restoredAddress, restoredAddress])
     await image.scrollIntoViewIfNeeded()
-    await expect(image).toHaveAttribute('src', /portrait\/preview\/13\.webp/)
+    await expect(image).toHaveAttribute('src', previewURL)
     await image.evaluate(img => (img as HTMLImageElement).decode())
+  }
+})
+
+test('finishing a failed entry preserves a reader’s in-progress page scroll', async ({ page, hasTouch }) => {
+  const entry = await entryURL(page)
+  await page.goto('./?swipe#scene-06')
+  await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '6')
+  await page.evaluate(() => document.fonts.ready)
+  if (hasTouch) await page.touchscreen.tap(55, 145)
+  else await page.mouse.click(55, 145)
+  await page.locator('#scene-06 .beat-text').last().evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await expect.poll(() => page.evaluate(() => history.state?.twoBladesReading?.y === scrollY)).toBe(true)
+
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  let firstMove = 0
+  let linkAtFirstMove: string | undefined
+  await page.exposeFunction('releaseDuringScroll', (y: number, hash: string) => {
+    firstMove = y
+    linkAtFirstMove = hash
+    release()
+  })
+  await page.route(entry, async route => { await held; await route.fulfill({ status: 503, body: '' }) })
+  try {
+    await page.reload({ waitUntil: 'commit' })
+    const image = page.locator('#scene-06 .scene-image')
+    await expect(image).toHaveAttribute('src', /portrait\/preview\/06\.webp/)
+    await image.evaluate(img => (img as HTMLImageElement).decode())
+    await page.evaluate(() => {
+      // MobileSafari can complete the module before the finger lifts and
+      // scrollend is delivered. Preserve that order on every tested device.
+      window.addEventListener('scrollend', event => {
+        if (document.readyState !== 'complete') event.stopImmediatePropagation()
+      }, { capture: true })
+      window.addEventListener('keydown', event => {
+        if (!event.isTrusted || event.key !== 'PageDown') return
+        const start = scrollY
+        const onScroll = () => {
+          if (scrollY <= start + 2) return
+          window.removeEventListener('scroll', onScroll)
+          const server = window as unknown as { releaseDuringScroll(y: number, hash: string): Promise<void> }
+          void server.releaseDuringScroll(scrollY, location.hash)
+        }
+        window.addEventListener('scroll', onScroll, { passive: true })
+      }, { once: true })
+      window.addEventListener('load', () => { document.body.dataset.loadedY = String(scrollY) }, { once: true })
+    })
+    // A real PageDown remains in flight when the server answers. The browser
+    // must not go back to the initial chapter, even for the frame at load.
+    await page.keyboard.down('PageDown')
+    await expect.poll(() => firstMove).toBeGreaterThan(0)
+    await page.waitForLoadState('load')
+    const loadedY = await page.locator('body').getAttribute('data-loaded-y')
+    expect(Number(loadedY)).toBeGreaterThanOrEqual(firstMove - 1)
+    expect(linkAtFirstMove).toBe('')
+    await expect(page).toHaveURL(/\?swipe$/)
+  } finally {
+    release()
+    await page.keyboard.up('PageDown')
   }
 })
 

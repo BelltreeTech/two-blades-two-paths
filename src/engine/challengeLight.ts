@@ -1,3 +1,4 @@
+import { lightShaft, petalFlight, swayDetail, windBank } from './springWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
 
@@ -82,6 +83,16 @@ export function paintChallengeLight(ctx: CanvasRenderingContext2D, shot: string,
   if (shot !== 'garden-challenge' || progress <= 0 || progress >= 1) return
   ctx.save()
   ctx.scale(width / widthOfPlate, height / heightOfPlate)
+
+  // A gust crosses the open sky between the roof and the mountain. The
+  // nearer blossoms sweep across the stones in the direction of invitation.
+  const gust = between(progress, .035, .87)
+  const breath = Math.sin(Math.PI * gust)
+  swayDetail(ctx,source, [0, 0, 167, 151], 14 * Math.sin(2 * Math.PI * gust))
+  windBank(ctx, 'mist',150 + 48 * gust, 252 - 7 * gust, 123, 30, .57 * breath, -.15)
+  lightShaft(ctx, 212, 218, 115, 30, 3.02 - .15 * gust, .55 * breath)
+  petalFlight(ctx,gust, [-20, 32], [314, 140], 49, 23, 11)
+  petalFlight(ctx,between(progress, .17, .98), [-31, 567], [362, 641], 41, 37, 8)
 
   const sunlight = between(progress, .035, .34) * (1 - between(progress, .46, .91))
   const opening = between(progress, .08, .64)

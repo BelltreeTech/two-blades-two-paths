@@ -1,3 +1,5 @@
+import { paintArenaExposure } from './arenaExposure'
+import { paintArenaWind } from './arenaWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
 
@@ -11,10 +13,10 @@ type Banner = {
 }
 
 const banners: Banner[] = [
-  { left: 206, right: 240, top: [549, 557], hem: [682, 674, 687], start: .025, end: .60, travel: 7, behindRoof: true },
-  { left: 395, right: 421, top: [603, 610], hem: [710, 700, 712], start: .09, end: .66, travel: 4.8 },
-  { left: 823, right: 855, top: [581, 572], hem: [708, 694, 702], start: .15, end: .74, travel: 6.4 },
-  { left: 868, right: 924, top: [425, 415], hem: [653, 627, 633], start: .22, end: .82, travel: 11 },
+  { left: 206, right: 240, top: [549, 557], hem: [682, 674, 687], start: .025, end: .60, travel: 10, behindRoof: true },
+  { left: 395, right: 421, top: [603, 610], hem: [710, 700, 712], start: .09, end: .66, travel: 7.1 },
+  { left: 823, right: 855, top: [581, 572], hem: [708, 694, 702], start: .15, end: .74, travel: 9.2 },
+  { left: 868, right: 924, top: [425, 415], hem: [653, 627, 633], start: .22, end: .82, travel: 15.8 },
 ]
 
 function prepareBanner(image: HTMLImageElement, banner: Banner) {
@@ -134,6 +136,7 @@ function blossom(ctx: CanvasRenderingContext2D, x: number, y: number, size: numb
 export function paintCourtyardLight(ctx: CanvasRenderingContext2D, shot: string,
   progress: number, width: number, height: number, source?: HTMLImageElement): void {
   if (shot !== 'courtyard' || progress <= 0 || progress >= 1 || width <= 0 || height <= 0) return
+  paintArenaExposure(ctx, shot, progress, width, source)
   ctx.save()
   ctx.scale(width / 941, height / 1672)
   if (source?.complete && source.naturalWidth && source.naturalHeight) billow(ctx, source, progress)
@@ -150,4 +153,5 @@ export function paintCourtyardLight(ctx: CanvasRenderingContext2D, shot: string,
     blossom(ctx, x, y, near ? 12.5 : 4.2 + i, flight, i * 1.7)
   }
   ctx.restore()
+  paintArenaWind(ctx, shot, progress, width)
 }

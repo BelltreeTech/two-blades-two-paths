@@ -1,3 +1,4 @@
+import { lightShaft, petalFlight, swayDetail, windBank } from './springWind'
 import { between } from './sceneTransition'
 
 // Both garden portraits have a native 941 × 1672 composition. Coordinates
@@ -208,6 +209,24 @@ export function paintGardenLight(
   if (!garden || progress <= 0 || progress >= 1 || width <= 0 || height <= 0) return
   ctx.save()
   ctx.scale(width / artWidth, height / artHeight)
+  const teaTime = shot === 'tea-garden'
+  const time = between(progress, teaTime ? .06 : .025, teaTime ? .93 : .84)
+  const breath = Math.sin(Math.PI * time)
+  // Over tea the upper bough bends before its blossoms come loose. In
+  // Mine's answer the breeze reaches the near flowers across the table.
+  if (teaTime) {
+    swayDetail(ctx,source, [0, 0, 209, 156], 11 * Math.sin(2 * Math.PI * time))
+    lightShaft(ctx, 148, 187, 137, 34, -.28 + .30 * time, .51 * breath)
+    windBank(ctx, 'mist',175 + 57 * time, 215 - 8 * time, 175, 28, .50 * breath, -.09)
+    petalFlight(ctx,time, [-21, 71], [276, 182], 38, 23, 10)
+    petalFlight(ctx,between(progress, .19, .96), [-31, 571], [287, 669], 40, 36, 6)
+  } else {
+    swayDetail(ctx,source, [229, 563, 164, 135], -15 * Math.sin(2 * Math.PI * time),false,true)
+    lightShaft(ctx, 238, 203, 130, 36, 3.01 - .10 * time, .48 * breath)
+    windBank(ctx, 'mist',129 + 58 * time, 247 - 7 * time, 157, 30, .56 * breath, -.075)
+    petalFlight(ctx,time, [30, 89], [300, 173], 32, 17, 7)
+    petalFlight(ctx,between(progress, .14, .96), [414, 590], [118, 663], 51, 35, 8)
+  }
   pondLight(ctx, garden.water, progress, garden.waterStart, source)
   for (const cup of garden.cups) teacupSteam(ctx, cup, progress, source)
   ctx.restore()

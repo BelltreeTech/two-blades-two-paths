@@ -1,5 +1,7 @@
 import { between } from './sceneTransition'
+import { swayCherrySpray } from './cherrySpray'
 import { paintClosingRiver } from './closingRiver'
+import { paintValleyAir, paintVerandaWind } from './valleyWeather'
 
 function glow(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, color: string, alpha: number) {
   if (alpha <= .001) return
@@ -71,12 +73,22 @@ export function paintEndingLight(ctx: CanvasRenderingContext2D, shot: string, pr
   ctx.save()
   ctx.scale(width, height)
   ctx.globalCompositeOperation = 'screen'
-  if (shot === 'two-voices') veranda(ctx, progress)
-  else {
+  if (shot === 'two-voices') {
+    ctx.save()
+    ctx.scale(1 / 393, 1 / 589.5)
+    ctx.globalCompositeOperation = 'source-over'
+    swayCherrySpray(ctx, 'veranda', progress, source)
+    ctx.restore()
+    veranda(ctx, progress)
+    ctx.scale(1 / 393, 1 / 589.5)
+    ctx.globalCompositeOperation = 'source-over'
+    paintVerandaWind(ctx, progress)
+  } else {
     ridge(ctx, progress)
     ctx.scale(1 / 393, 1 / 524)
     ctx.globalCompositeOperation = 'source-over'
     paintClosingRiver(ctx, progress, source)
+    paintValleyAir(ctx, progress)
   }
   ctx.restore()
 }

@@ -1,3 +1,4 @@
+import { lightShaft, petalFlight, swayDetail, windBank } from './springWind'
 import { paintOpeningDepth } from './openingDepth'
 import { paintSignatureRibbon } from './signatureRibbon'
 
@@ -80,6 +81,17 @@ function valley(ctx: CanvasRenderingContext2D, t: number, envelope: number, sour
     '255,222,174', .41 * dawn)
   softLight(ctx, 206 + 9 * dawn, 240, 60, 4, .63, '255,217,156', .32 * dawn)
 
+  // The low mountain sun opens across the ravine. The lower bank runs
+  // faster under it while the two walkers remain on the still path.
+  const sky = phase(t, .07, .70)
+  const openSky = Math.sin(Math.PI * sky)
+  windBank(ctx, 'mist', 26 + 78 * sky, 256 - 11 * sky, 183, 37, .57 * openSky, -.09)
+  windBank(ctx, 'mist', -16 + 104 * sky, 279 - 8 * sky, 171, 30, .61 * openSky, .045)
+  lightShaft(ctx, 175, 218, 144, 29, 2.79 - .17 * sky, .60 * openSky)
+  lightShaft(ctx, 177, 218, 107, 17, .37 + .27 * sky, .40 * openSky)
+  petalFlight(ctx, phase(t, .025, .80), [-28, 117], [287, 187], 41, 15, 11)
+  petalFlight(ctx, phase(t, .12, .95), [-39, 419], [400, 560], 53, 36, 9)
+
   if (!registered) {
     softLight(ctx, 58 + 28 * mist, 269 - 7 * mist, 65, 9, .19,
       '204,224,238', .60 * envelope * (1 - .45 * mist))
@@ -129,6 +141,13 @@ function signature(ctx: CanvasRenderingContext2D, t: number, source?: HTMLImageE
   const arc = Math.sin(Math.PI * drift)
   petal(ctx, 326 - 79 * drift + 12 * arc, 478 + 74 * drift - 13 * arc,
     7.6 - 2.1 * drift, -.72 - 2.3 * drift, .1 + 4.4 * drift, .51 * arc)
+  // In close-up the upper spray of Sako’s hair flower nods above the
+  // fixed ribbon knot. A second, nearer cluster falls past her shoulder.
+  const breeze = phase(t, .025, .66)
+  swayDetail(ctx, source, [0, 89, 77, 99], 6.3 * Math.sin(2 * Math.PI * breeze))
+  petalFlight(ctx, breeze, [412, 18], [324, 101], 17, 15, 4)
+  petalFlight(ctx, phase(t, .11, .68), [-28, 502], [163, 667], 33, 33, 5)
+  lightShaft(ctx, 399, 380, 282, 31, 2.13 + .15 * breeze, .42 * Math.sin(Math.PI * breeze))
   paintSignatureRibbon(ctx, source, t)
 }
 

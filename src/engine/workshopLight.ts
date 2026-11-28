@@ -1,3 +1,4 @@
+import { lightShaft, swayDetail } from './springWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
 
@@ -99,12 +100,40 @@ export function paintWorkshopLight(ctx: CanvasRenderingContext2D, shot: string,
   ctx.save()
   ctx.scale(width / plateWidth, height / plateHeight)
 
+  ctx.save()
+  ctx.scale(plateWidth / 393, plateHeight / 698)
+  // The little lamp is suspended by a chain. The draught from the open
+  // gallery sends it and its pool of light out together, then back once.
+  const swing = between(progress, .015, .86)
+  const arc = Math.sin(2 * Math.PI * swing) * (1 - .43 * swing)
+  swayDetail(ctx, source, [0, 9, 91, 125], 12 * arc, true)
+  const lamp = Math.sin(Math.PI * between(progress, .04, .91))
+  glint(ctx, 48 + 7 * arc, 83, 33, 39, -.10, .48 * lamp, '255, 202, 119')
+  lightShaft(ctx, 47 + 7 * arc, 97, 111, 17, 1.54 - .12 * arc, .53 * lamp)
+  const draft = between(progress, .10, .96)
+  // The work beneath their hands: daylight spreads across the unoccupied
+  // drawings and catches filings in the air above the edge of the bench.
+  ctx.save()
+  ctx.beginPath(); ctx.rect(0, 462, 393, 214); ctx.clip()
+  lightShaft(ctx, 374, 410, 408, 105, 2.54 - .18 * draft, .60 * Math.sin(Math.PI * draft))
+  lightShaft(ctx, 357, 428, 350, 24, 2.59 - .22 * draft, .64 * Math.sin(Math.PI * draft))
+  ctx.restore()
+  for (let i = 0; i < 11; i++) {
+    const time = between(progress, .05 + i * .012, .70 + i * .018)
+    const beam = Math.sin(Math.PI * time)
+    if (beam < .01) continue
+    const x = 62 + (i * 59) % 237 + 37 * time + 9 * Math.sin(5 * time + i)
+    const y = 558 + (i * 31) % 81 - 53 * time
+    glint(ctx,x,y, 1.2 + i % 3, .8 + i % 2, -.65, .82 * beam, '255, 225, 159')
+  }
+  ctx.restore()
+
   // Wind, lift, release and a small settling bounce. The second hand tool
   // catches the window light a beat later across the same working table.
   const rise = between(progress, .075, .34)
   const release = between(progress, .36, .50)
   const settle = between(progress, .51, .66)
-  const lift = -16.5 * rise * (1 - release) + 3.3 * release * (1 - settle)
+  const lift = -22.5 * rise * (1 - release) + 4.4 * release * (1 - settle)
   if (source) liftWing(ctx, source, lift)
   const brass = Math.sin(Math.PI * between(progress, .035, .64))
   const tip = between(progress, .10, .44)

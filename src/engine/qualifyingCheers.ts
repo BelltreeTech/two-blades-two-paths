@@ -1,3 +1,5 @@
+import { paintArenaExposure } from './arenaExposure'
+import { paintArenaWind } from './arenaWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
 
@@ -151,6 +153,7 @@ export function paintQualifyingCheers(ctx: CanvasRenderingContext2D, shot: strin
     !source?.complete || !source.naturalWidth || !source.naturalHeight) return
   if (!scenes.has(source)) scenes.set(source, prepareScene(source))
   const scene = scenes.get(source)!
+  paintArenaExposure(ctx, shot, progress, width, source)
   ctx.save()
   ctx.scale(width / plateWidth, height / plateHeight)
   const rise = between(progress, .055, .25) * (1 - between(progress, .34, .51))
@@ -163,4 +166,5 @@ export function paintQualifyingCheers(ctx: CanvasRenderingContext2D, shot: strin
   })
   reflectCourt(ctx, scene.floor, progress)
   ctx.restore()
+  paintArenaWind(ctx, shot, progress, width)
 }

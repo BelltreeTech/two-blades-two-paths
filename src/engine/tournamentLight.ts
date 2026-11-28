@@ -1,3 +1,7 @@
+import { paintArenaCascade } from './arenaCascade'
+import { paintTournamentSilk } from './tournamentSilk'
+import { paintArenaExposure } from './arenaExposure'
+import { paintArenaWind } from './arenaWind'
 import { between } from './sceneTransition'
 import { paintTournamentFocus } from './tournamentFocus'
 
@@ -159,6 +163,31 @@ function rememberedDawn(ctx: Canvas, p: number) {
   lightPool(ctx, 285, 1250, 180 + 410 * waterBeat, 155, water, swell * .46)
   lightPool(ctx, 565, 1370, 470, 100, violet, swell * .28)
   floorRipples(ctx, waterBeat, 275, 1240, 685, water)
+  // The three shallow, broken caustics fan out under the boards' warm
+  // reflection. The near edge arrives later and crosses more of the frame.
+  for (let i = 0; i < 3; i++) {
+    const current = between(p, .62 + .035 * i, .91 + .04 * i)
+    const light = Math.sin(Math.PI * current)
+    if (light < .005) continue
+    const head = 44 + current * (675 + 93 * i)
+    const trace = ctx.createLinearGradient(head - 275, 0, head + 165, 0)
+    trace.addColorStop(0, rgba(water, 0))
+    trace.addColorStop(.34, rgba(water, .29 * light))
+    trace.addColorStop(.64, rgba(pearl, .91 * light))
+    trace.addColorStop(1, rgba(water, 0))
+    const base = 1264 + i * 55 + 29 * current
+    ctx.strokeStyle = trace
+    ctx.beginPath()
+    ctx.moveTo(-90, base + 42)
+    ctx.bezierCurveTo(102, base - 55, 262, base + 29, 442, base - 8)
+    ctx.bezierCurveTo(611, base - 40, 745, base + 19, 1050, base - 50)
+    ctx.lineWidth = 17 + 4 * i
+    ctx.globalAlpha = .26
+    ctx.stroke()
+    ctx.lineWidth = 3 + i
+    ctx.globalAlpha = 1
+    ctx.stroke()
+  }
 }
 
 function reflectedSilk(ctx: Canvas, left: boolean, alpha: number, progress: number) {
@@ -259,6 +288,17 @@ function thirdPoint(ctx: Canvas, p: number) {
   ctx.stroke()
   victoryPetals(ctx, p)
   const dawn = envelope(p, .61, .84, .89, 1)
+  // As the silver reflection subsides, the low sun above the distant
+  // right-hand ridge breaks through. Its widening fan passes over open
+  // sky, above the referee's raised hand and both students' eyelines.
+  const opening = between(p, .61, .94)
+  ctx.save()
+  ctx.translate(882, 425)
+  ctx.rotate(-2.73 + .08 * opening)
+  lightPool(ctx, 332 + 41 * opening, 0, 489, 54 + 15 * opening, sunlitGold, .27 * dawn)
+  ctx.rotate(.27 + .06 * opening)
+  lightPool(ctx, 274, 0, 358, 38, honey, .17 * dawn)
+  ctx.restore()
   shaft(ctx, 978, 380, 900, 1440, 180, sunlitGold, dawn * .105)
   lightPool(ctx, 916, 417, 405, 214, sunlitGold, dawn * .49)
   lightPool(ctx, 570, 1370, 620, 186, copper, dawn * .30)
@@ -278,8 +318,12 @@ export function paintTournamentLight(
   const cue = cues[shot]
   if (!cue || progress <= 0 || progress >= 1 || width <= 0 || height <= 0) return
   ctx.save()
+  paintArenaExposure(ctx, shot, progress, width, source)
+  if (shot === 'remembered-dawn') paintArenaCascade(ctx, progress, width, source)
+  if (shot === 'two-to-two' && source?.complete && source.naturalWidth) paintTournamentSilk(ctx, source, progress, width)
   ctx.scale(width / 1000, height / 1500)
   paintTournamentFocus(ctx, shot, progress, source)
   cue(ctx, progress)
   ctx.restore()
+  paintArenaWind(ctx, shot, progress, width)
 }

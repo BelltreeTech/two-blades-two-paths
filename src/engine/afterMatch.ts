@@ -1,5 +1,6 @@
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
+import { paintCourtyardDusk } from './valleyWeather'
 
 // The seated portrait uses a 2:3 plate. These are positions on the whole
 // illustration at iPhone reading width, before the camera pushes in.
@@ -119,6 +120,7 @@ export function paintAfterMatch(ctx: CanvasRenderingContext2D, shot: string,
   ctx.scale(width / plateWidth, height / plateHeight)
   // The last breeze recedes across the empty stands. Each cloth makes
   // one shallow return before the conversation takes the whole frame.
+  paintCourtyardDusk(ctx, progress, source)
   const wind = (t: number) => 2.0 * between(t, .04, .19) * (1 - between(t, .22, .35)) -
     .47 * between(t, .30, .39) * (1 - between(t, .40, .52))
   settleFabric(ctx, scene.far, wind(progress), false)

@@ -1,3 +1,4 @@
+import { paintArenaExposure } from './arenaExposure'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
 
@@ -112,6 +113,7 @@ export function paintFinalGreeting(ctx: CanvasRenderingContext2D, shot: string,
   if (!scenes.has(source)) scenes.set(source, prepare(source))
   const scene = scenes.get(source)
   if (!scene) return
+  paintArenaExposure(ctx, shot, progress, width, source)
   ctx.save()
   ctx.scale(width / plateWidth, height / plateHeight)
   if (scene.mist) {

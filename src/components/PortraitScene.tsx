@@ -138,6 +138,9 @@ export function PortraitScene({ scene, near, animate, current }: { scene: Scene;
             else markFailed()
           }} />
         {animateFullArt && <span className="cinematic-art" aria-hidden="true">
+          {shot.name === 'valley-descent' && <span className="opening-ridgeline">
+            <i style={{ backgroundImage: 'url("' + src + '")' }} />
+          </span>}
           {memory && <>
             <DecodedExposure file={memory.portrait.image} className="memory-exposure" near={near} />
             <DecodedExposure file={story.scenes[0].portrait.image} className="memory-sky" near={near} />
