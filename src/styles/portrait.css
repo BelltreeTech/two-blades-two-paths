@@ -16,6 +16,23 @@
 }
 .portrait-heading h1 { margin: .14em 0 0 -.028em; }
 .portrait-heading h2 { margin: .26em 0 0; }
+.chapter-opening:not(.opening) .portrait-heading { isolation: isolate; }
+.chapter-vista {
+  position: absolute; z-index: -1; inset: 0; overflow: clip; pointer-events: none;
+  mask-image: linear-gradient(180deg, transparent, #000 22%, #000 67%, transparent);
+}
+.chapter-pan {
+  position: absolute; left: -10%; width: 120%; height: 100%;
+  overflow: hidden; container-type: size;
+}
+.chapter-pan img {
+  position: absolute; left: 50%; top: 50%; display: block;
+  width: max(100cqw, calc(100cqh * var(--ridge-aspect))); height: auto;
+}
+.chapter-vista::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #151b2fee 0%, #151b2fbe 48%, #151b2f96 80%);
+}
 .opening .chapter-line { flex-wrap: wrap; }
 @media (max-width: 16rem) {
   .portrait-heading :is(h1, h2) { -webkit-hyphens: auto; hyphens: auto; }

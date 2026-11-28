@@ -1,5 +1,6 @@
 import { portraitDirections } from '../data/portrait'
 import { attachWeather } from './ParticleEngine'
+import { attachChapterVista } from './chapterVista'
 import { playOnEntry } from './scenePlayback'
 import { between, steadyTravel } from './sceneTransition'
 
@@ -14,6 +15,7 @@ export function attachPortraitTimeline(scene: HTMLElement, id: number) {
   const score = shot.pointAt !== undefined ? scene.querySelector<HTMLElement>('.match-score[data-point]') : null
   const canvas = stage.querySelector<HTMLCanvasElement>('.weather-canvas')
   const weather = canvas && attachWeather(canvas, stage, shot)
+  const vista = attachChapterVista(scene, id)
   const practice = shot.memory && stage.querySelector<HTMLImageElement>('.memory-exposure')
   const dawn = shot.memory && stage.querySelector<HTMLImageElement>('.memory-sky')
   const [focusX, focus] = shot.focus.split(' ').map(part => Number.parseFloat(part) / 100)
@@ -29,6 +31,7 @@ export function attachPortraitTimeline(scene: HTMLElement, id: number) {
       camera.style.transform = 'translate(' + (shot.pan[0] * travel).toFixed(3) + '%, ' +
         (shot.pan[1] * travel).toFixed(3) + '%) scale(' + scale.toFixed(5) + ')'
       stage.style.setProperty('--cinematic-progress', progress.toFixed(5))
+      vista?.paint(progress)
       const light = Math.sin(Math.PI * between(progress, shot.hold ?? 0, 1))
       stage.style.setProperty('--light', light.toFixed(4))
       if (practice && dawn) {
@@ -52,6 +55,7 @@ export function attachPortraitTimeline(scene: HTMLElement, id: number) {
   return () => {
     stop()
     weather?.stop()
+    vista?.stop()
     score?.removeAttribute('data-point-cued')
     stage.removeAttribute('data-memory-practice')
     for (const property of ['--cinematic-progress', '--light', '--memory-dawn']) stage.style.removeProperty(property)

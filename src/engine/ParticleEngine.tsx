@@ -12,6 +12,7 @@ import { paintQualifyingCheers } from './qualifyingCheers'
 import { paintQualifyingBow } from './qualifyingBow'
 import { paintFinalGreeting } from './finalGreeting'
 import { paintAfterMatch } from './afterMatch'
+import { paintBookendFabric } from './bookendFabric'
 
 type Shot = (typeof portraitDirections)[number]
 type PlatePainter = (ctx: CanvasRenderingContext2D, shot: string, progress: number, width: number, height: number, source?: HTMLImageElement) => void
@@ -70,6 +71,9 @@ export function attachWeather(canvas: HTMLCanvasElement, stage: HTMLElement, sho
     clearFrame()
     if (!moving) return
     ctx.save()
+    if (source && (shot.name === 'valley-descent' || shot.name === 'shared-morning')) {
+      paintBookendFabric(ctx, shot.name, progress, width, source)
+    }
     paintPlate(ctx, shot.name, progress, width, height, source)
     ctx.restore()
   }
