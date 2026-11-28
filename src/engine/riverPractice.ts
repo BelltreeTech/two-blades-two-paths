@@ -1,3 +1,4 @@
+import { lightShaft, petalFlight, swayDetail, windBank } from './springWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
 
@@ -158,6 +159,25 @@ export function paintRiverPractice(ctx: CanvasRenderingContext2D, shot: string,
   if (shot !== 'morning-form' || progress <= 0 || progress >= 1 || width <= 0 || height <= 0) return
   ctx.save()
   ctx.scale(width / artWidth, height / artHeight)
+  const breath = between(progress, .025, .88)
+  const strength = Math.sin(Math.PI * breath)
+  // Wind moves the blossoms through the right-hand opening. The beams
+  // resume on the polished floor beyond Sako and stop at the wooden rail.
+  swayDetail(ctx, source, [330, 133, 63, 109], -9 * Math.sin(2 * Math.PI * breath), false, true)
+  ctx.save()
+  ctx.beginPath(); ctx.rect(244, 144, 149, 183); ctx.clip()
+  lightShaft(ctx, 287, 183, 162, 47, .72 + .27 * breath, .47 * strength)
+  windBank(ctx, 'mist',294 + 53 * breath, 239 - 11 * breath, 147, 32, .53 * strength, -.12)
+  ctx.restore()
+  ctx.save()
+  ctx.beginPath(); ctx.moveTo(251, 449); ctx.lineTo(393, 441); ctx.lineTo(393, 698)
+  ctx.lineTo(209, 698); ctx.closePath(); ctx.clip()
+  lightShaft(ctx, 383, 419, 334, 63, 2.16 + .17 * breath, .69 * strength)
+  lightShaft(ctx, 366, 421, 281, 19, 2.19 + .16 * breath, .62 * strength)
+  ctx.restore()
+  petalFlight(ctx, between(progress, .06, .81), [401, 160], [283, 284], 26, 17, 6)
+  petalFlight(ctx, between(progress, .24, .94), [416, 460], [248, 595], 25, 26, 3)
+
   for (const reach of river) water(ctx, reach, progress, source)
   if (source?.complete && source.naturalWidth && source.naturalHeight) sleeveFold(ctx, source, progress)
   const fall = between(progress, .18, .74)

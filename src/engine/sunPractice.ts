@@ -1,3 +1,4 @@
+import { lightShaft, petalFlight, swayDetail, windBank } from './springWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
 
@@ -164,6 +165,19 @@ export function paintSunPractice(ctx: CanvasRenderingContext2D, shot: string,
   if (shot !== 'morning-speed' || progress <= 0 || progress >= 1) return
   ctx.save()
   ctx.scale(width / plateWidth, height / plateHeight)
+
+  const kick = between(progress, .06, .75)
+  const gust = Math.sin(Math.PI * kick)
+  swayDetail(ctx, source, [0, 0, 151, 91], 9 * Math.sin(2 * Math.PI * kick))
+  lightShaft(ctx, 53, 49, 94, 17, .43 + .24 * kick, .72 * gust)
+  // Red maple leaves tumble into the training yard ahead of the practice
+  // step; the nearer dust rolls past the shadow only after the foot lands.
+  petalFlight(ctx,kick, [-19, 20], [248, 67], 31, 22, 6,true)
+  const roll = between(progress, .20, .93)
+  const dust = Math.sin(Math.PI * roll)
+  windBank(ctx, 'dust',194 + 100 * roll, 502 - 15 * roll, 99 + 94 * roll, 33 + 29 * roll, .73 * dust, -.09)
+  windBank(ctx, 'dust',213 + 137 * roll, 525 + 26 * roll, 108 + 90 * roll, 50, .55 * dust, .075)
+  petalFlight(ctx,between(progress, .24, .98), [-22, 555], [330, 623], 30, 31, 6,true)
 
   const dawn = between(progress, .025, .22) * (1 - between(progress, .33, .68))
   if (dawn > .001) {
