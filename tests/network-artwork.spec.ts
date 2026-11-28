@@ -52,7 +52,7 @@ test('a fast original never starts an extra preview when the waiting time elapse
   expect(extra).toEqual([])
 })
 
-test('the current original stays available while the prefetch observer is pending', async ({ page }) => {
+test('the current original stays available while the prefetch observer is pending', async ({ page, hasTouch }) => {
   // Hold only the positive-margin prefetch window. Viewport observations,
   // real image transfers, decode, and the reader's scroll updates run normally.
   await page.addInitScript(() => {
@@ -79,6 +79,9 @@ test('the current original stays available while the prefetch observer is pendin
   await ending.locator('.scene-image').evaluate(img => (img as HTMLImageElement).decode())
   expect(new Set(originals)).toEqual(new Set(['20']))
 
+  // Give the reader control before moving away from the initial fragment.
+  if (hasTouch) await page.touchscreen.tap(55, 145)
+  else await page.mouse.click(55, 145)
   const next = await visitScene(page, 10)
   const image = next.locator('.scene-image')
   await expect(image).toHaveAttribute('src', /portrait\/10\.webp$/)
