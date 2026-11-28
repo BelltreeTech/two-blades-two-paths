@@ -1,5 +1,41 @@
 import { expect } from '@playwright/test'
 import { test, sceneAt } from './reader-harness'
+import { changedPixels } from './visible-pixels'
+
+test('the opening sunrise and mountain recede behind the fixed school roof', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 })
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+  await page.goto('./')
+  const stage = sceneAt(page, 1).locator('.portrait-stage')
+  await stage.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const scales = []
+  for (const pose of [.15, .40]) {
+    await expect.poll(async () => {
+      await page.clock.runFor(32)
+      return stage.evaluate(el => Number(el.style.getPropertyValue('--cinematic-progress')))
+    }, { intervals: [0] }).toBeGreaterThanOrEqual(pose)
+    scales.push(await stage.locator('.opening-ridgeline i').evaluate(el =>
+      new DOMMatrixReadOnly(getComputedStyle(el).transform).a))
+
+    const image = await stage.locator('.scene-image').boundingBox()
+    if (!image) throw new Error('The opening portrait must be on screen')
+    const scale = image.width / 393
+    const difference = async (x: number, y: number, width: number, height: number) => {
+      const clip = { x: Math.round(image.x + x * scale), y: Math.round(image.y + y * scale),
+        width: Math.round(width * scale), height: Math.round(height * scale) }
+      const live = await page.screenshot({ clip, scale: 'css' })
+      const still = await page.screenshot({ clip, scale: 'css', style: '.opening-ridgeline { visibility: hidden !important }' })
+      return changedPixels(page, live, still, 5)
+    }
+    expect(await difference(166, 210, 29, 20), 'Painted rays around the sun').toBeGreaterThan(70)
+    expect(await difference(224, 195, 56, 34), 'Snow and shadow on the mountain').toBeGreaterThan(300)
+    expect(await difference(223, 263, 29, 18), 'Tip of the projecting eave').toBe(0)
+    expect(await difference(257, 254, 78, 30), 'Main tiled school roof').toBe(0)
+    expect(await difference(340, 212, 10, 25), 'High gable on the right').toBe(0)
+  }
+  expect(scales[0] - scales[1], 'The mountain draws back toward the painted horizon').toBeGreaterThan(.3)
+})
 
 test('the embroidered hems catch separate gusts on the path and turn together on the terrace', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 })
