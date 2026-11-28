@@ -132,6 +132,10 @@ test('a reader can reach a new passage offline and recover its full portrait on 
   // These are the local art resources the reader can enter while offline.
   const unreachable = oracle.scenes.flatMap(({ id }) => ['portrait', 'portrait/preview', 'atmosphere']
     .map(folder => new URL(folder + '/' + String(id).padStart(2, '0') + '.webp', baseURL).href));
+  for (const name of ['high-valley', 'tea-garden', 'tournament-gate', 'open-court', 'verdict',
+    'home-valley', 'pavilion-silk', 'cherry-bough', 'river-egrets']) {
+    unreachable.push(new URL('cinema/' + name + '.webp', baseURL).href);
+  }
   expectImageFailures(page, unreachable);
   await context.setOffline(true);
   try {

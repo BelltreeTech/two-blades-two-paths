@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import story from '../data/story.json'
 import { chapters, chapterOpeners, type Scene } from '../data/edition'
 import { portraitBeats } from '../engine/typographyReveal'
+import { Panorama } from './Panorama'
 
 function Score({ points, scene }: { points: number[]; scene: Scene }) {
   const [sako, mine] = points
@@ -39,13 +40,16 @@ function BeatText({ part, effect, index }: { part: string; effect: string; index
   return <span className="beat-text">{signature ? <em>{part}</em> : part}</span>
 }
 
-export function ScenePage({ scene, art, closingSky }: { scene: Scene; art: ReactNode; closingSky?: string }) {
+export function ScenePage({ scene, art, closingSky, panoramaReady, motion }: {
+  scene: Scene; art: ReactNode; closingSky?: string; panoramaReady?: boolean; motion?: boolean
+}) {
   const chapter = chapters[scene.chapter - 1]
   const first = scene.id === 1
   const score = scene.score ?? (scene.effect === 'duel' ? [0, 0] : null)
   const [firstTitle, secondTitle] = story.title.split(', ')
   return <div className="portrait-story">
     {chapterOpeners.has(scene.id) && <header className="portrait-heading">
+      <Panorama id={scene.id} near={panoramaReady} motion={motion} />
       <div className="chapter-line"><span className="rule" aria-hidden="true" />Chapter {chapter.numeral}
         {first && <><span className="chapter-dot" aria-hidden="true">·</span>{chapter.name}</>}</div>
       {first ? <>
@@ -59,6 +63,7 @@ export function ScenePage({ scene, art, closingSky }: { scene: Scene; art: React
         {scene.effect === 'ending' && index === 1 && <span className="closing-horizon" aria-hidden="true"
           style={closingSky ? { '--closing-plate': 'url("' + closingSky + '")' } as CSSProperties : undefined} />}
         <BeatText part={part} effect={scene.effect} index={index} />
+        {scene.effect === 'ending' && index === 0 && <Panorama id={20} near={panoramaReady} motion={motion} />}
       </span>)}</p>
     {score && <Score points={score} scene={scene} />}
     {scene.id === story.scenes.at(-1)?.id && <div className="portrait-end" aria-label="End of the story"><span /></div>}

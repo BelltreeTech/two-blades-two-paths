@@ -1,3 +1,4 @@
+import { foregroundSpray } from './foregroundBranches'
 import { lightShaft, petalFlight, swayDetail, windBank } from './springWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
@@ -195,6 +196,17 @@ export function paintSunPractice(ctx: CanvasRenderingContext2D, shot: string,
   if (silk > 0 && silk < 1 && source?.complete && source.naturalWidth && source.naturalHeight) {
     shineOnMountain(ctx, source, silk)
   }
+  const sweep = between(progress, .01, .79)
+  const advance = Math.sin(Math.PI * sweep)
+  foregroundSpray(ctx, source, 'maple', -193 + 150 * advance, 18 + 22 * sweep,
+    257 + 25 * sweep, .10 - .22 * sweep, .96 * advance)
+  // A second, much larger silhouette crosses the bare foreground after the step.
+  ctx.save()
+  ctx.translate(0, 535); ctx.scale(1, .32)
+  foregroundSpray(ctx, source, 'maple', 478 - 113 * advance, 143 + 72 * sweep,
+    435, -.09 + .26 * sweep, .62 * advance, true, true)
+  ctx.restore()
+  windBank(ctx, 'dust', 187 + 68 * sweep, 569 + 7 * sweep, 179 + 69 * sweep, 43, .62 * advance, .045)
   passingGust(ctx, progress)
   ctx.restore()
 }

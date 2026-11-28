@@ -1,3 +1,5 @@
+import { foregroundSpray } from './foregroundBranches'
+import { beamFan } from './valleySunbeams'
 import { lightShaft, petalFlight, swayDetail, windBank } from './springWind'
 import { between } from './sceneTransition'
 
@@ -93,8 +95,8 @@ function pondLight(ctx: CanvasRenderingContext2D, pond: Pond, p: number, onset: 
       const y = top + i * row
       const wave = Math.sin(i * .85 - passage * 6.4)
       const drift = (wave + .42 * Math.sin(i * 1.61 + passage * 4.5)) *
-        (.29 + .98 * i / strips) * strength
-      const lift = Math.sin(i * .76 - passage * 4.6) * .58 * strength
+        (.65 + 3.5 * i / strips) * strength
+      const lift = Math.sin(i * .76 - passage * 4.6) * 1.55 * strength
       ctx.drawImage(source, (left - drift) * sx, (y - lift) * sy, width * sx, row * sy,
         left, y, width, row + .12)
     }
@@ -215,19 +217,36 @@ export function paintGardenLight(
   // Over tea the upper bough bends before its blossoms come loose. In
   // Mine's answer the breeze reaches the near flowers across the table.
   if (teaTime) {
+    // A second, near bough frames the conversation from the opposite side.
+    // Its shadow reaches the bare deck several beats after the foliage.
+    foregroundSpray(ctx, source, 'tea', 618 - 192 * breath, 91 + 43 * time,
+      274, .36 - .34 * time, .94 * breath, true)
+    const shade = between(progress, .17, .91)
+    ctx.save()
+    ctx.translate(0, 558); ctx.scale(1, .34)
+    foregroundSpray(ctx, source, 'tea', -198 + 148 * Math.sin(Math.PI * shade), 145 + 64 * shade,
+      411, -.22 + .24 * shade, .62 * Math.sin(Math.PI * shade), false, true)
+    ctx.restore()
     swayDetail(ctx,source, [0, 0, 209, 156], 11 * Math.sin(2 * Math.PI * time))
     lightShaft(ctx, 148, 187, 137, 34, -.28 + .30 * time, .51 * breath)
     windBank(ctx, 'mist',175 + 57 * time, 215 - 8 * time, 175, 28, .50 * breath, -.09)
     petalFlight(ctx,time, [-21, 71], [276, 182], 38, 23, 10)
     petalFlight(ctx,between(progress, .19, .96), [-31, 571], [287, 669], 40, 36, 6)
   } else {
-    swayDetail(ctx,source, [229, 563, 164, 135], -15 * Math.sin(2 * Math.PI * time),false,true)
+    beamFan(ctx, 239, 204, 152, 42, 3.10 - .10 * time, .85 * breath)
+    swayDetail(ctx,source, [216, 550, 177, 148], -31 * Math.sin(2 * Math.PI * time),false,true)
     lightShaft(ctx, 238, 203, 130, 36, 3.01 - .10 * time, .48 * breath)
     windBank(ctx, 'mist',129 + 58 * time, 247 - 7 * time, 157, 30, .56 * breath, -.075)
     petalFlight(ctx,time, [30, 89], [300, 173], 32, 17, 7)
     petalFlight(ctx,between(progress, .14, .96), [414, 590], [118, 663], 51, 35, 8)
   }
   pondLight(ctx, garden.water, progress, garden.waterStart, source)
+  if (!teaTime) {
+    // Her wrist lifts as she asks the question; the open fingertips carry
+    // farther than the sleeve, then settle back on the painted shoreline.
+    const gesture = between(progress, .06, .44) * (1 - between(progress, .50, .87))
+    swayDetail(ctx, source, [120, 308, 82, 70], -13 * gesture)
+  }
   for (const cup of garden.cups) teacupSteam(ctx, cup, progress, source)
   ctx.restore()
 }

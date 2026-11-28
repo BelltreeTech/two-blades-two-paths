@@ -1,3 +1,4 @@
+import { beamFan } from './valleySunbeams'
 import { lightShaft, swayDetail } from './springWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
@@ -94,6 +95,45 @@ function liftWing(ctx: CanvasRenderingContext2D, source: HTMLImageElement, lift:
   ctx.drawImage(wing.tile, patch.x, patch.y)
 }
 
+// Isolate the actual gilded feathers against the blue window. The projected
+// shape carries the notches and varying translucency of the miniature.
+const wingShadows = artworkCache<HTMLCanvasElement>()
+function wingShadow(ctx: CanvasRenderingContext2D, source: HTMLImageElement | undefined, progress: number) {
+  const lift = between(progress, .075, .35) * (1 - between(progress, .37, .66))
+  if (!source?.naturalWidth || lift < .004) return
+  let shadow = wingShadows.get(source)
+  if (!shadow) {
+    shadow = source.ownerDocument.createElement('canvas')
+    shadow.width = 41; shadow.height = 37
+    const sample = shadow.getContext('2d')
+    if (!sample) return
+    sample.beginPath()
+    sample.moveTo(0, 30); sample.lineTo(6, 16); sample.lineTo(36, 1)
+    sample.lineTo(40, 0); sample.lineTo(37, 13); sample.lineTo(27, 26)
+    sample.lineTo(14, 35); sample.lineTo(4, 36); sample.closePath(); sample.clip()
+    sample.drawImage(source, 192 * source.naturalWidth / 393, 226 * source.naturalHeight / 698,
+      41 * source.naturalWidth / 393, 37 * source.naturalHeight / 698, 0, 0, 41, 37)
+    const ink = sample.getImageData(0, 0, 41, 37)
+    let visible = 0
+    for (let i = 0; i < ink.data.length; i += 4) {
+      const r = ink.data[i], g = ink.data[i + 1], b = ink.data[i + 2]
+      const alpha = between(r - b, 18, 85) * between(r, 99, 194) * (.4 + .6 * between(g, 85, 202))
+      ink.data[i + 3] *= alpha
+      if (ink.data[i + 3] > 60) visible++
+      ink.data[i] = 72; ink.data[i + 1] = 51; ink.data[i + 2] = 61
+    }
+    if (!visible) return
+    sample.putImageData(ink, 0, 0)
+    wingShadows.set(source, shadow)
+  }
+  ctx.save()
+  ctx.translate(143 + 18 * lift, 507 - 12 * lift)
+  ctx.rotate(-.12 + .22 * lift)
+  ctx.globalAlpha = .66 * lift
+  ctx.drawImage(shadow, -6, -32, 73 + 17 * lift, 34 + 8 * lift)
+  ctx.restore()
+}
+
 export function paintWorkshopLight(ctx: CanvasRenderingContext2D, shot: string,
   progress: number, width: number, height: number, source?: HTMLImageElement): void {
   if (shot !== 'workbench' || progress <= 0 || progress >= 1) return
@@ -115,9 +155,11 @@ export function paintWorkshopLight(ctx: CanvasRenderingContext2D, shot: string,
   // drawings and catches filings in the air above the edge of the bench.
   ctx.save()
   ctx.beginPath(); ctx.rect(0, 462, 393, 214); ctx.clip()
+  beamFan(ctx, 397, 423, 425, 108, 2.66 - .27 * draft, .85 * Math.sin(Math.PI * draft))
   lightShaft(ctx, 374, 410, 408, 105, 2.54 - .18 * draft, .60 * Math.sin(Math.PI * draft))
   lightShaft(ctx, 357, 428, 350, 24, 2.59 - .22 * draft, .64 * Math.sin(Math.PI * draft))
   ctx.restore()
+  wingShadow(ctx, source, progress)
   for (let i = 0; i < 11; i++) {
     const time = between(progress, .05 + i * .012, .70 + i * .018)
     const beam = Math.sin(Math.PI * time)

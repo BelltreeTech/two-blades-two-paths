@@ -1,3 +1,5 @@
+import { foregroundSpray } from './foregroundBranches'
+import { beamFan } from './valleySunbeams'
 import { lightShaft, petalFlight, swayDetail, windBank } from './springWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
@@ -88,6 +90,17 @@ export function paintChallengeLight(ctx: CanvasRenderingContext2D, shot: string,
   // nearer blossoms sweep across the stones in the direction of invitation.
   const gust = between(progress, .035, .87)
   const breath = Math.sin(Math.PI * gust)
+  const near = between(progress, .015, .84)
+  const crossing = Math.sin(Math.PI * near)
+  foregroundSpray(ctx, source, 'invitation', -201 + crossing * 137, 54 + 55 * near,
+    277, -.11 + .39 * near, .94 * crossing)
+  // The same moving leaves throw broad shadows across the flagstones.
+  ctx.save()
+  ctx.translate(0, 578); ctx.scale(1, .32)
+  foregroundSpray(ctx, source, 'invitation', 487 - 89 * crossing, 100 + 94 * near,
+    466, -.14 + .24 * near, .68 * crossing, true, true)
+  ctx.restore()
+  beamFan(ctx, 212, 218, 151, 44, 3.23 - .19 * near, .79 * crossing)
   swayDetail(ctx,source, [0, 0, 167, 151], 14 * Math.sin(2 * Math.PI * gust))
   windBank(ctx, 'mist',150 + 48 * gust, 252 - 7 * gust, 123, 30, .57 * breath, -.15)
   lightShaft(ctx, 212, 218, 115, 30, 3.02 - .15 * gust, .55 * breath)

@@ -12,6 +12,8 @@ if (!existsSync(join(dist, 'index.html'))) {
 }
 
 const required = new Set(['index.html', 'paths.svg']);
+for (const film of ['high-valley', 'tea-garden', 'tournament-gate', 'open-court', 'verdict',
+  'home-valley', 'cherry-bough', 'pavilion-silk', 'river-egrets']) required.add('cinema/' + film + '.webp');
 if (story.scenes.length !== 20) throw new Error('The book must contain exactly 20 scenes.');
 for (const [index, scene] of story.scenes.entries()) {
   const filename = String(index + 1).padStart(2, '0') + '.webp';

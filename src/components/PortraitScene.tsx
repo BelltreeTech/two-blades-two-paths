@@ -2,6 +2,7 @@ import { releaseArtwork } from '../engine/artworkCache'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import story from '../data/story.json'
 import { ScenePage } from './ScenePage'
+import { RiverFlight } from './RiverFlight'
 import { asset, type Scene } from '../data/edition'
 import { ParticleEngine } from '../engine/ParticleEngine'
 import { attachPortraitTimeline } from '../engine/portraitTimeline'
@@ -141,6 +142,7 @@ export function PortraitScene({ scene, near, animate, current }: { scene: Scene;
           {shot.name === 'valley-descent' && <span className="opening-ridgeline">
             <i style={{ backgroundImage: 'url("' + src + '")' }} />
           </span>}
+          {shot.name === 'valley-descent' && <RiverFlight />}
           {memory && <>
             <DecodedExposure file={memory.portrait.image} className="memory-exposure" near={near} />
             <DecodedExposure file={story.scenes[0].portrait.image} className="memory-sky" near={near} />
@@ -156,5 +158,6 @@ export function PortraitScene({ scene, near, animate, current }: { scene: Scene;
   // including its preview if the full image is temporarily unavailable.
   const displayed = loadedSource === src ? src : waiting ? previewURL : undefined
   const closingSky = scene.effect === 'ending' && near && !bothFailed ? displayed : undefined
-  return <ScenePage scene={scene} art={art} closingSky={closingSky} />
+  return <ScenePage scene={scene} art={art} closingSky={closingSky}
+    panoramaReady={near && !fallback && loadedSource === src} motion={animate} />
 }

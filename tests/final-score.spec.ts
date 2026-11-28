@@ -6,7 +6,7 @@ function light(score: Locator) {
   return score.locator('.scored').evaluate(digit => getComputedStyle(digit, '::before').animationName)
 }
 
-test('each point lights with its painting and only the scorer carries the lasting mark', async ({ page }) => {
+test('each point lights with its painting and only the scorer carries the lasting mark', async ({ page, hasTouch }) => {
   await page.setViewportSize({ width: 393, height: 852 })
   await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') })
   await page.clock.pauseAt(new Date('2026-01-01T10:01:00Z'))
@@ -17,7 +17,12 @@ test('each point lights with its painting and only the scorer carries the lastin
     await page.goto('./#scene-' + id)
     const scene = sceneAt(page, id), score = scene.locator('[data-score]')
     const stage = scene.locator('.portrait-stage')
+    await expect(page.locator('[data-current-scene]')).toHaveCount(1)
     await page.evaluate(() => document.fonts.ready)
+    // A reader engages the page before scrolling from the chapter panorama
+    // to the score. This ends the browser's pending initial chapter alignment.
+    if (hasTouch) await page.touchscreen.tap(55, 145)
+    else await page.mouse.click(55, 145)
     const frameScore = () => score.evaluate(el => scrollBy({ top: el.getBoundingClientRect().bottom - innerHeight + 42, behavior: 'instant' }))
     await frameScore()
     await stage.locator('.scene-image[src]').evaluate(img => (img as HTMLImageElement).decode())
@@ -26,6 +31,9 @@ test('each point lights with its painting and only the scorer carries the lastin
       if (await stage.getAttribute('data-playback') === 'playing' && await score.getAttribute('data-in-view') !== null) break
       await frameScore()
     }
+    await expect(score).toBeInViewport({ ratio: .8 })
+    await expect(score).toHaveAttribute('data-in-view', '')
+    await expect(score).not.toHaveAttribute('data-score-alone', '')
     await expect(score).toHaveAccessibleName('Score: Sako ' + points[0] + ', Mine ' + points[1])
     await expect(score).toHaveAccessibleDescription('Point for ' + scorer + '.')
     await expect(score.locator('.scored')).toHaveText(String(points[scorer === 'Sako' ? 0 : 1]))

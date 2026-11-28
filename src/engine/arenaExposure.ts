@@ -1,3 +1,4 @@
+import { paintArenaDaylight } from './arenaDaylight'
 import { paintArenaCloud } from './arenaCloud'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
@@ -237,6 +238,7 @@ export function paintArenaExposure(
   width: number,
   source?: HTMLImageElement,
 ) {
+  paintArenaDaylight(ctx, shot, p, width, source)
   paintArenaCloud(ctx, shot, p, width, source)
   const planes = settings[shot]
   if (!planes || !source?.complete || !source.naturalWidth || !planes.some((plane) => p > plane.start && p < plane.end))

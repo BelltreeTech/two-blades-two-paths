@@ -64,7 +64,12 @@ test('Safari history preserves a reading pause, and a fresh link opens at the co
     await linked.goto('about:blank');
     await linked.goto(chapterURL.href);
     await expect(linked.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '6');
-    const entry = await linked.evaluate(() => {
+    const entry = await linked.evaluate(async () => {
+      // Finish the incoming link's frame and font positioning before the
+      // reader leaves it. The scroll and reload below still share one task.
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
       history.replaceState({ ...history.state, familyBookmark: true }, '');
       return history.state.twoBladesEntry;
     });

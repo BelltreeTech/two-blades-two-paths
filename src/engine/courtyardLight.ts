@@ -1,3 +1,4 @@
+import { paintCourtyardStandard } from './courtyardStandard'
 import { paintArenaExposure } from './arenaExposure'
 import { paintArenaWind } from './arenaWind'
 import { artworkCache } from './artworkCache'
@@ -154,4 +155,5 @@ export function paintCourtyardLight(ctx: CanvasRenderingContext2D, shot: string,
   }
   ctx.restore()
   paintArenaWind(ctx, shot, progress, width)
+  if (source?.complete && source.naturalWidth) paintCourtyardStandard(ctx, source, progress, width)
 }

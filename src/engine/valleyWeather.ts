@@ -1,5 +1,6 @@
 import { between } from './sceneTransition'
 import { swayCherrySpray } from './cherrySpray'
+import { paintGroundSun, paintMorningSun, paintVerandaSun } from './terraceSunlight'
 
 // All distances below belong to the full 393px-wide painting, before the
 // camera transform. The closing terrace is a 393 × 524 plate, the seats 393 × 589.5.
@@ -114,6 +115,8 @@ function petals(ctx: CanvasRenderingContext2D, p: number, lanes: readonly Motion
 const lastBreeze: readonly Motion[] = [
   [.08,.62,17,2.2, 112,48, 94,49, 40,94, 29,138],
   [.27,.72,9,-2.6, 81,47, 40,56, 51,106, 7,125],
+  [.075,.76,32,-2.0, -16,342, 22,376, 41,435, 22,493],
+  [.29,.84,13,3.1, 19,412, 48,436, 52,460, 68,490],
 ]
 export function paintCourtyardDusk(ctx: CanvasRenderingContext2D, p: number, source?: HTMLImageElement) {
   swayCherrySpray(ctx, 'courtyard', p, source)
@@ -137,6 +140,7 @@ export function paintCourtyardDusk(ctx: CanvasRenderingContext2D, p: number, sou
   mist(ctx,'silver',194-26*p,111+2*p,86,13,.045,.58*exhale)
   mist(ctx,'peach',209+19*p,100,128,14,-.13,.42*exhale)
   ctx.restore()
+  paintGroundSun(ctx, p, source)
   petals(ctx,p,lastBreeze)
 }
 
@@ -144,6 +148,8 @@ const voices: readonly Motion[] = [
   [.09,.67,25,2.5, 88,28, 118,27, 139,101, 211,95],
   [.23,.83,12,-3.1, 57,49, 107,44, 156,128, 248,98],
   [.38,.94,23,2.8, 348,61, 322,63, 290,124, 196,111],
+  [.06,.62,38,2.1, -19,119, 21,101, 40,134, 11,175],
+  [.36,.94,29,-3.4, 406,93, 362,84, 321,135, 351,148],
 ]
 export function paintVerandaWind(ctx: CanvasRenderingContext2D, p: number) {
   const cool = between(p,.025,.26)*(1-between(p,.49,.75))
@@ -160,6 +166,7 @@ export function paintVerandaWind(ctx: CanvasRenderingContext2D, p: number) {
   mist(ctx,'silver',190+47*p,127-8*p,154,28,-.10,.69*cool)
   mist(ctx,'peach',300-52*p,120+7*p,178,30,-.16,.74*warm)
   mist(ctx,'silver',236-9*p,158-4*p,112,15,-.08,.41*join)
+  paintVerandaSun(ctx, p)
   petals(ctx,p,voices)
 }
 
@@ -219,5 +226,6 @@ export function paintValleyAir(ctx: CanvasRenderingContext2D, p: number) {
     shaft(ctx,236.5,95.5,193-7*p,196,13,.085*dawn)
     shaft(ctx,236.5,95.5,265+12*p,178,7,.073*dawn)
   }
+  paintMorningSun(ctx, p)
   petals(ctx,p,valleyPetals)
 }

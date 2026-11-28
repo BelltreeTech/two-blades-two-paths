@@ -124,4 +124,52 @@ export function paintClosingRiver(ctx: CanvasRenderingContext2D, p: number, sour
     reach.paint.putImageData(frame, 0, 0)
     ctx.drawImage(tile, reach.x0, reach.y0, reach.w, reach.h)
   }
+  const spindrift = between(p, .20, .42) * (1 - between(p, .72, .94))
+  descendingFoam(ctx, p, spindrift)
+  sprayPool(ctx, 40, 312, 22, p, spindrift, 1.06)
+  sprayPool(ctx, 64, 345, 14, p + .29, spindrift * .83, .74)
+}
+
+// Small beads peel off the first ledge, separate against the dark rock and
+// fall back into the second pool. The two fans differ in scale and timing.
+function sprayPool(ctx: CanvasRenderingContext2D, x: number, y: number, width: number,
+  p: number, envelope: number, scale: number) {
+  if (envelope < .002) return
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(scale, scale)
+  for (let n = 0; n < 13; n++) {
+    const age = (p * (2.1 + .13 * (n % 4)) + n * .618034) % 1
+    const energy = Math.sin(Math.PI * age)
+    const side = n % 2 === 0 ? -1 : 1
+    const dx = side * (.15 + .75 * age) * (4 + (n % 5) * width * .16)
+    const dy = -energy * (3 + (n % 4) * 2.5) + age * age * 3
+    ctx.fillStyle = 'rgba(222,241,252,' + (.76 * energy * envelope) + ')'
+    ctx.beginPath()
+    ctx.ellipse(dx, dy, .66 + .24 * energy, .8 + .75 * age, -.3 * side, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+
+function descendingFoam(ctx: CanvasRenderingContext2D, p: number, light: number) {
+  if (light < .002) return
+  ctx.save()
+  ctx.lineCap = 'round'
+  for (let i = 0; i < 8; i++) {
+    const age = (p * 2.9 + i * .618034) % 1
+    const lane = (i % 4) * 2.05
+    const depth = (t: number) => [15 + 31*t - 10*t*t + lane, 264 + 44*t]
+    const [x0, y0] = depth(Math.max(0, age - .20))
+    const [x1, y1] = depth(Math.max(0, age - .10))
+    const [x2, y2] = depth(age)
+    ctx.lineWidth = .65 + .87 * age
+    ctx.strokeStyle = 'rgba(218,244,255,' + (.79 * light * Math.sin(Math.PI*age)) + ')'
+    ctx.beginPath()
+    ctx.moveTo(x0, y0)
+    ctx.quadraticCurveTo(x1, y1, x2, y2)
+    ctx.stroke()
+  }
+  ctx.restore()
 }
