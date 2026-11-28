@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test'
-import { test, oracle, openBook, sceneAt } from './reader-harness'
+import { test, oracle, openBook, readAt, sceneAt } from './reader-harness'
 import { measureReadingContrast } from './readability'
 
 async function readEnding(page: Page) {
@@ -68,6 +68,9 @@ test('only the final beat borrows the already-loaded sky, with readable lines an
     for (const size of [100, 200]) {
       await page.evaluate(size => document.documentElement.style.setProperty('font-size', size + '%'), size)
       await readEnding(page)
+      // Resizing restores the previous reading anchor on a rendering frame.
+      // Position both farewell sentences before sampling their screen pixels.
+      await readAt(words)
       const separate = await sentences.evaluateAll(nodes => {
         const begin = document.createRange(), end = document.createRange()
         begin.selectNodeContents(nodes[1].firstChild!)

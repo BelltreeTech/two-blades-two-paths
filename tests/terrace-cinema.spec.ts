@@ -38,9 +38,22 @@ test('sunlight reaches the earth, sunset clouds and open valley at normal readin
       const stage = sceneAt(page, shot.id).locator('.portrait-stage')
       await stage.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }))
       await expect.poll(async () => {
+        await page.clock.runFor(32)
+        return stagePose(stage)
+      }, { intervals: [0] }).toBeGreaterThan(0)
+      const earlier = await stagePose(stage)
+      await page.clock.runFor(64)
+      const current = await stagePose(stage)
+      expect(current).toBeGreaterThan(earlier)
+      const progressPerFrame = (current - earlier) / 4
+      // Skip the unsampled interval, then paint consecutive frames through the cue.
+      const skipFrames = Math.floor((.45 - current) / progressPerFrame) - 4
+      if (skipFrames > 0) await page.clock.fastForward(skipFrames * 16)
+      await expect.poll(async () => {
         await page.clock.runFor(16)
         return stagePose(stage)
       }, { intervals: [0] }).toBeGreaterThanOrEqual(.45)
+      expect(await stagePose(stage)).toBeLessThanOrEqual(.45 + progressPerFrame + .00001)
       const regions = [...shot.active, ...shot.still]
       const changes = await stage.evaluate((el, boxes) => {
         const source = el.querySelector<HTMLImageElement>('.scene-image')!
