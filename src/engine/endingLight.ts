@@ -1,6 +1,7 @@
 import { between } from './sceneTransition'
 import { swayCherrySpray } from './cherrySpray'
 import { paintClosingRiver } from './closingRiver'
+import { paintTerraceBough } from './terraceBough'
 import { paintValleyAir, paintVerandaWind } from './valleyWeather'
 
 function glow(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, color: string, alpha: number) {
@@ -89,6 +90,7 @@ export function paintEndingLight(ctx: CanvasRenderingContext2D, shot: string, pr
     ctx.globalCompositeOperation = 'source-over'
     paintClosingRiver(ctx, progress, source)
     paintValleyAir(ctx, progress)
+    paintTerraceBough(ctx, progress, source)
   }
   ctx.restore()
 }
