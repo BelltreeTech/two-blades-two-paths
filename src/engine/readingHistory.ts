@@ -35,9 +35,16 @@ export function preserveReadingHistory(staticStart = false) {
 
   const gestures = new AbortController()
   let inputY: number | undefined
+  let readerNavigated = false
   if (staticStart) {
-    const engage = () => { inputY ??= scrollY }
-    for (const type of ['pointerdown', 'wheel', 'keydown', 'focusin']) {
+    const engage = (event: Event) => {
+      inputY ??= scrollY
+      // Resting a finger on a sentence does not ask to leave it. A scroll,
+      // keyboard command, or link activation takes control of the viewport.
+      if (event.type === 'wheel' || event.type === 'touchmove' || event.type === 'keydown' ||
+          (event.type === 'click' && event.target instanceof Element && event.target.closest('a[href]'))) readerNavigated = true
+    }
+    for (const type of ['pointerdown', 'wheel', 'touchmove', 'keydown', 'focusin', 'click']) {
       window.addEventListener(type, engage, { passive: true, signal: gestures.signal })
     }
   }
@@ -58,6 +65,7 @@ export function preserveReadingHistory(staticStart = false) {
       if (rect.bottom <= 0 || rect.top >= innerHeight) return
       inputY ??= scrollY
     }
+    readerNavigated = true
     cancelRestore()
     if (linkedScene && location.hash) {
       const origin = document.getElementById(linkedScene)
@@ -88,7 +96,8 @@ export function preserveReadingHistory(staticStart = false) {
       }
     } catch { /* The history entry is the fallback when storage is full. */ }
   }
-  const movedFromLink = () => staticStart && sceneFragment.test(location.hash) && inputY !== undefined
+  const movedFromLink = () => staticStart && (!restoringLinkedParagraph || readerNavigated) &&
+    sceneFragment.test(location.hash) && inputY !== undefined
     && Math.abs(scrollY - inputY) > 1 && document.readyState !== 'complete'
   function remember() {
     // Font substitution can emit scrollend before the cinematic handoff.
@@ -119,6 +128,7 @@ export function preserveReadingHistory(staticStart = false) {
   const linkedScene = sceneFragment.test(location.hash) ? location.hash.slice(1) : ''
   const sceneId = hasPlace ? saved.scene : linkedScene
   const section = sceneId ? document.getElementById(sceneId) : null
+  const restoringLinkedParagraph = staticStart && hasPlace && saved.y > 0 && linkedScene === section?.id
   if (section) {
     // A delayed module can let WebKit apply the initial fragment again
     // after a saved passage is already visible. Retire the superseded link
@@ -146,6 +156,16 @@ export function preserveReadingHistory(staticStart = false) {
     }
     const options = { once: true, passive: true, signal: restoration.signal }
     for (const input of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(input, cancelRestore, options)
+    if (restoringLinkedParagraph) {
+      // On a failed entry WebKit can align the URL fragment after pageshow
+      // and font layout. Preserve the paragraph if it lands at the exact
+      // chapter heading again, until the reader starts navigating the page.
+      const onFragmentScroll = () => {
+        if (!readerNavigated && location.hash === '#' + linkedScene &&
+            Math.abs(section.getBoundingClientRect().top) <= 1) restore()
+      }
+      window.addEventListener('scroll', onFragmentScroll, { passive: true, signal: gestures.signal })
+    }
     // A reloaded document may mount before or after pageshow. Both Safari’s
     // fragment handling and font substitution can move the native viewport.
     const settle = (afterLoad: boolean) => requestAnimationFrame(() => {
