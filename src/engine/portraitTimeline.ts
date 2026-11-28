@@ -4,6 +4,7 @@ import { attachChapterVista } from './chapterVista'
 import { playOnEntry } from './scenePlayback'
 import { bindRiverFlight } from '../components/RiverFlight'
 import { between, steadyTravel } from './sceneTransition'
+import { matchCamera } from './matchCamera'
 
 // An optional plate that arrives after its entrance can take part on the
 // next visit. Keep the current cut continuous across a tab or layer pause.
@@ -22,17 +23,22 @@ export function attachPortraitTimeline(scene: HTMLElement, id: number) {
   const practice = shot.memory && stage.querySelector<HTMLImageElement>('.memory-exposure')
   const dawn = shot.memory && stage.querySelector<HTMLImageElement>('.memory-sky')
   const [focusX, focus] = shot.focus.split(' ').map(part => Number.parseFloat(part) / 100)
+  const match = matchCamera(shot.name, shot.pointAt, focusX, focus)
   const cameraEase = shot.steadyTravel ? steadyTravel : between
   const stop = playOnEntry(stage, {
     duration: shot.duration, focus, focusX,
     paint(progress) {
-      const ease = cameraEase(progress, shot.hold ?? 0, shot.settle ?? 1)
-      const scale = shot.start + (shot.end - shot.start) * ease
-      // Finish pulls at the native frame. Drift starts on the opposite side
-      // for pushes so the face at the transform origin stays in its safe area.
-      const travel = shot.start > shot.end ? 1 - ease : -ease
-      camera.style.transform = 'translate(' + (shot.pan[0] * travel).toFixed(3) + '%, ' +
-        (shot.pan[1] * travel).toFixed(3) + '%) scale(' + scale.toFixed(5) + ')'
+      if (match) {
+        camera.style.transform = match(progress)
+      } else {
+        const ease = cameraEase(progress, shot.hold ?? 0, shot.settle ?? 1)
+        const scale = shot.start + (shot.end - shot.start) * ease
+        // Finish pulls at the native frame. Drift starts on the opposite side
+        // for pushes so the face at the transform origin stays in its safe area.
+        const travel = shot.start > shot.end ? 1 - ease : -ease
+        camera.style.transform = 'translate(' + (shot.pan[0] * travel).toFixed(3) + '%, ' +
+          (shot.pan[1] * travel).toFixed(3) + '%) scale(' + scale.toFixed(5) + ')'
+      }
       stage.style.setProperty('--cinematic-progress', progress.toFixed(5))
       vista?.paint(progress)
       flight?.(progress)

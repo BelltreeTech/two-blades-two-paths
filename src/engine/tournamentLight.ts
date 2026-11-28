@@ -1,3 +1,4 @@
+import { paintMatchAtmosphere } from './matchAtmosphere'
 import { paintArenaCascade } from './arenaCascade'
 import { paintTournamentSilk } from './tournamentSilk'
 import { paintArenaExposure } from './arenaExposure'
@@ -326,4 +327,5 @@ export function paintTournamentLight(
   cue(ctx, progress)
   ctx.restore()
   paintArenaWind(ctx, shot, progress, width)
+  paintMatchAtmosphere(ctx, shot, progress, width, height, source)
 }

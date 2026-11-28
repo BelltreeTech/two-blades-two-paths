@@ -30,6 +30,13 @@
           image.dataset.staticSrc = image.getAttribute('src')
           image.removeAttribute('src')
         }
+        // The no-script edition has native lazy match stills. During startup
+        // their embedded previews hold the court until the entry portrait loads.
+        const stills = Array.from(template.content.querySelectorAll('.match-cut img'), image => {
+          const slot = document.createComment('match still')
+          image.replaceWith(slot)
+          return { slot, image }
+        })
         root.append(template.content)
         const restore = /* reading history */ (() => {})
         const stopHistory = restore(true)
@@ -59,6 +66,7 @@
         document.addEventListener('DOMContentLoaded', () => {
           entrySettled = true
           showPaintings()
+          for (const { slot, image } of stills) slot.replaceWith(image)
         }, { once: true, signal: watch.signal })
         // Fast starts give the cinematic reader first choice of the artwork.
         const timer = setTimeout(() => {

@@ -133,7 +133,8 @@ test('a reader can reach a new passage offline and recover its full portrait on 
   const unreachable = oracle.scenes.flatMap(({ id }) => ['portrait', 'portrait/preview', 'atmosphere']
     .map(folder => new URL(folder + '/' + String(id).padStart(2, '0') + '.webp', baseURL).href));
   for (const name of ['high-valley', 'tea-garden', 'tournament-gate', 'open-court', 'verdict',
-    'home-valley', 'pavilion-silk', 'cherry-bough', 'river-egrets']) {
+    'home-valley', 'pavilion-silk', 'cherry-bough', 'river-egrets', 'first-bell', 'second-echo',
+    'water-answer', 'level-rally', 'deciding-moment', 'opening-stare', 'rally-approach', 'last-passage']) {
     unreachable.push(new URL('cinema/' + name + '.webp', baseURL).href);
   }
   expectImageFailures(page, unreachable);

@@ -25,7 +25,10 @@ test('an unavailable entry opens the selectable static chapter; a reload brings 
   await expect(page.locator('canvas, [data-current-scene]')).toHaveCount(0)
   const victory = book.locator('#scene-17')
   await expect(victory.locator('.scene-image')).toBeInViewport()
-  await expect.poll(() => victory.locator('img').evaluate((im: HTMLImageElement) => im.complete && im.naturalWidth > 0)).toBe(true)
+  await expect.poll(() => victory.locator('.scene-image').evaluate((im: HTMLImageElement) => im.complete && im.naturalWidth > 0)).toBe(true)
+  const verdict = victory.locator('.match-cut img')
+  await expect(verdict).toHaveAttribute('src', /deciding-moment\.webp$/)
+  await expect.poll(() => verdict.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(980)
   const selected = await victory.locator('.beat-text').last().evaluate(el => {
     const range = document.createRange()
     range.selectNodeContents(el)

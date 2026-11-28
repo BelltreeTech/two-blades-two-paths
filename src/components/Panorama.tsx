@@ -1,8 +1,9 @@
-import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, useLayoutEffect, useRef } from 'react'
 import { asset } from '../data/edition'
 import { playOnEntry } from '../engine/scenePlayback'
 import { between, steadyTravel } from '../engine/sceneTransition'
 import { bindRiverFlight, RiverFlight } from './RiverFlight'
+import { useLandscape } from './useLandscape'
 
 type Pose = readonly [scale: number, x: number, y: number]
 type Lens = {
@@ -29,18 +30,7 @@ const lenses: Record<number, Lens> = {
 export function Panorama({ id, near = false, motion = false }: { id: number; near?: boolean; motion?: boolean }) {
   const shot = lenses[id]
   const frame = useRef<HTMLSpanElement>(null)
-  const plate = useRef<HTMLImageElement>(null)
-  const [decoded, setDecoded] = useState(false)
-  const [retry, setRetry] = useState(0)
-  useLayoutEffect(() => {
-    if (!near) { setDecoded(false); return }
-    let mounted = true
-    let failed = false
-    const reconnect = () => { if (failed) setRetry(n => n + 1) }
-    window.addEventListener('online', reconnect)
-    void plate.current?.decode().then(() => { if (mounted) setDecoded(true) }).catch(() => { failed = true })
-    return () => { mounted = false; window.removeEventListener('online', reconnect) }
-  }, [near, shot, retry])
+  const { plate, decoded, url } = useLandscape(near, shot.plate)
   useLayoutEffect(() => {
     if (!near || !motion || !frame.current || !plate.current) return
     const stage = frame.current
@@ -88,7 +78,7 @@ export function Panorama({ id, near = false, motion = false }: { id: number; nea
     style={{ '--panorama-first-pose': firstPose, '--panorama-focus': shot.focus } as CSSProperties}>
     <span className="panorama-poster" style={{ backgroundPosition: shot.focus }} />
     {near && <img className="panorama-plate" ref={plate} alt="" decoding="async" fetchPriority="low"
-      src={asset('cinema/' + shot.plate + '.webp') + (retry ? '?retry=' + retry : '')} data-ready={decoded}
+      src={url} data-ready={decoded}
       style={{ objectPosition: shot.focus, transformOrigin: shot.focus }} />}
     <span className="panorama-air" />
     {id === 20 && near && motion && <RiverFlight />}

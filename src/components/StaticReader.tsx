@@ -16,7 +16,7 @@ export function renderStaticReader(base: string) {
       return <section key={scene.id} id={'scene-' + String(scene.id).padStart(2, '0')}
         aria-label={scene.title} data-scene={scene.id} data-effect={scene.effect}
         className={'scene portrait-scene' + (first ? ' opening' : '') + (chapterOpeners.has(scene.id) ? ' chapter-opening' : '')}>
-        <ScenePage scene={scene} art={<span className="portrait-stage"
+        <ScenePage scene={scene} staticBase={base} art={<span className="portrait-stage"
           style={{ '--portrait-ratio': width / height } as CSSProperties}>
           <img className="scene-image" src={base + image} data-preview={base + scene.portrait.preview}
             data-atmosphere={base + 'atmosphere/' + String(scene.id).padStart(2, '0') + '.webp'} width={width} height={height} alt={scene.alt} loading="lazy" />
