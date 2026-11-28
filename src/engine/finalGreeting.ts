@@ -1,3 +1,4 @@
+import { paintMatchAtmosphere } from './matchAtmosphere'
 import { paintArenaExposure } from './arenaExposure'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
@@ -129,4 +130,5 @@ export function paintFinalGreeting(ctx: CanvasRenderingContext2D, shot: string,
   stirHem(ctx, scene.left, between(progress, .025, .58))
   stirHem(ctx, scene.right, between(progress, .14, .76))
   ctx.restore()
+  paintMatchAtmosphere(ctx, shot, progress, width, height, source)
 }

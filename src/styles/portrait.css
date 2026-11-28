@@ -1,4 +1,5 @@
 @import './panorama-posters.css';
+@import './match-stills.css';
 
 /* The strip and every illustration reserve their final proportions before an
    image is fetched. All reading, including the second beat, is native flow. */
@@ -28,6 +29,22 @@
 }
 .panorama-plate:not([data-ready="true"]) { visibility: hidden; }
 .panorama-foreground { opacity: 0; }
+.match-cut {
+  display: block; position: relative; overflow: hidden; isolation: isolate;
+  aspect-ratio: 16 / 9; margin: 0 auto; width: 100%; background: var(--night); pointer-events: none;
+  mask-image: linear-gradient(180deg, transparent, #000 6%, #000 95%, transparent);
+}
+.portrait-heading + .match-cut { margin-top: 1.5rem; }
+.match-frame, .match-painting, .match-painting img { position: absolute; display: block; inset: 0; width: 100%; height: 100%; }
+.match-painting { background-position: center; background-size: cover; }
+.match-painting img { object-fit: cover; }
+.match-painting img:not([data-ready="true"]), .match-cut[data-exposure="point"] .match-lead { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .match-frame { transform: var(--match-open-camera); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-lead { display: none; }
+}
 .river-flight, .river-flight-path { display: block; position: absolute; inset: 0; pointer-events: none; }
 .river-flight-path { opacity: 0; }
 .river-flight-path i { display: block; aspect-ratio: 1; background-size: 300% 100%; background-repeat: no-repeat; }

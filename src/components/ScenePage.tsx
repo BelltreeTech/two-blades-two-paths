@@ -3,6 +3,7 @@ import story from '../data/story.json'
 import { chapters, chapterOpeners, type Scene } from '../data/edition'
 import { portraitBeats } from '../engine/typographyReveal'
 import { Panorama } from './Panorama'
+import { MatchCut } from './MatchCut'
 
 function Score({ points, scene }: { points: number[]; scene: Scene }) {
   const [sako, mine] = points
@@ -40,8 +41,8 @@ function BeatText({ part, effect, index }: { part: string; effect: string; index
   return <span className="beat-text">{signature ? <em>{part}</em> : part}</span>
 }
 
-export function ScenePage({ scene, art, closingSky, panoramaReady, motion }: {
-  scene: Scene; art: ReactNode; closingSky?: string; panoramaReady?: boolean; motion?: boolean
+export function ScenePage({ scene, art, closingSky, panoramaReady, motion, staticBase }: {
+  scene: Scene; art: ReactNode; closingSky?: string; panoramaReady?: boolean; motion?: boolean; staticBase?: string
 }) {
   const chapter = chapters[scene.chapter - 1]
   const first = scene.id === 1
@@ -57,6 +58,7 @@ export function ScenePage({ scene, art, closingSky, panoramaReady, motion }: {
         <p className="subtitle">{story.subtitle}</p>
       </> : <h2>{chapter.name}</h2>}
     </header>}
+    {scene.id >= 13 && scene.id <= 17 && <MatchCut id={scene.id} staticBase={staticBase} near={!!panoramaReady} motion={!!motion} />}
     <p className="passage portrait-passage">{portraitBeats(scene).map((part, index) =>
       <span className="reading-beat" data-beat={index + 1} key={index}>
         {!index && art}

@@ -30,6 +30,9 @@
           image.dataset.staticSrc = image.getAttribute('src')
           image.removeAttribute('src')
         }
+        // The no-script edition has native lazy match stills. During startup
+        // their embedded previews hold the court until the entry portrait loads.
+        for (const painting of template.content.querySelectorAll('.match-cut img')) painting.remove()
         root.append(template.content)
         const restore = /* reading history */ (() => {})
         const stopHistory = restore(true)
