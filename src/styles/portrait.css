@@ -30,6 +30,8 @@
 .panorama-plate:not([data-ready="true"]) { visibility: hidden; }
 .panorama-foreground { opacity: 0; }
 .match-cut {
+  /* Keep the reading position on the page as the painted camera moves. */
+  overflow-anchor: none;
   display: block; position: relative; overflow: hidden; isolation: isolate;
   aspect-ratio: 16 / 9; margin: 0 auto; width: 100%; background: var(--night); pointer-events: none;
   mask-image: linear-gradient(180deg, transparent, #000 6%, #000 95%, transparent);
