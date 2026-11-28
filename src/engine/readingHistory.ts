@@ -66,6 +66,28 @@ export function preserveReadingHistory(staticStart = false) {
   }
   if (staticStart) document.addEventListener('selectionchange', preserveSelection, { signal: gestures.signal })
   let savedY: number | undefined
+  type Place = { address: string; y: number; scene?: string; beat?: string; progress: number }
+  function savePlace(place: Place, newAddress?: string) {
+    try {
+      history.replaceState({ ...history.state, [entryKey]: place }, '', newAddress)
+      savedY = place.y
+    } catch {
+      // If Safari keeps the fragment, its previous address still owns the saved place.
+      if (newAddress) return
+    }
+    try {
+      const key = storageKey()
+      // Reserve one fixed-size slot per history entry. A larger scroll offset
+      // can then replace the cover even if the tab's storage fills up later.
+      const entry = [place.address, place.y, place.scene, place.beat, Number(place.progress.toFixed(7))]
+      const size = JSON.stringify(place.address).length + 64
+      try {
+        sessionStorage.setItem(key, JSON.stringify(entry).padEnd(size))
+      } catch {
+        sessionStorage.removeItem(key)
+      }
+    } catch { /* The history entry is the fallback when storage is full. */ }
+  }
   function remember() {
     // Font substitution can emit scrollend before the cinematic handoff.
     if (staticStart && inputY === undefined && document.readyState !== 'complete') return
@@ -87,22 +109,7 @@ export function preserveReadingHistory(staticStart = false) {
       // Retain that signed distance instead of snapping to the beat boundary.
       beat: anchor.dataset.beat, progress: (middle - rect.top) / Math.max(1, rect.height),
     }
-    try {
-      const key = storageKey()
-      // Reserve one fixed-size slot per history entry. A larger scroll offset
-      // can then replace the cover even if the tab's storage fills up later.
-      const entry = [place.address, place.y, place.scene, place.beat, Number(place.progress.toFixed(7))]
-      const size = JSON.stringify(place.address).length + 64
-      try {
-        sessionStorage.setItem(key, JSON.stringify(entry).padEnd(size))
-      } catch {
-        sessionStorage.removeItem(key)
-      }
-    } catch { /* The history entry is the fallback when storage is full. */ }
-    try {
-      history.replaceState({ ...history.state, [entryKey]: place }, '')
-      savedY = scrollY
-    } catch { /* Native history remains available. */ }
+    savePlace(place)
   }
 
   const saved = readPlace()
@@ -113,6 +120,13 @@ export function preserveReadingHistory(staticStart = false) {
   const sceneId = hasPlace ? saved.scene : linkedScene
   const section = sceneId ? document.getElementById(sceneId) : null
   if (section) {
+    // A delayed module can let WebKit apply the initial fragment again
+    // after a saved passage is already visible. Retire the superseded link
+    // on this incoming entry and give both stores the same current address.
+    if (hasPlace && linkedScene && section.id !== linkedScene && saved.y > 0) {
+      const nextAddress = coverAddress()
+      savePlace({ ...saved, address: nextAddress }, nextAddress)
+    }
     const anchor = (hasPlace && section.querySelector<HTMLElement>('[data-beat="' + Number(saved.beat) + '"]')) || section
     const restore = () => {
       if (!hasPlace) {
@@ -134,17 +148,19 @@ export function preserveReadingHistory(staticStart = false) {
     for (const input of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(input, cancelRestore, options)
     // A reloaded document may mount before or after pageshow. Both Safari’s
     // fragment handling and font substitution can move the native viewport.
-    const settle = () => requestAnimationFrame(() => {
+    const settle = (afterLoad: boolean) => requestAnimationFrame(() => {
       if (restoration.signal.aborted) return
       restore()
       void document.fonts.ready.then(() => {
         if (!restoration.signal.aborted) restore()
-        cancelRestore()
+        // Even a fully laid-out static page can be waiting for its entry
+        // module. WebKit still owns a final fragment jump at pageshow.
+        if (afterLoad) cancelRestore()
       })
     })
-    window.addEventListener('pageshow', event => { if (!event.persisted) settle() }, options)
+    window.addEventListener('pageshow', event => { if (!event.persisted) settle(true) }, options)
     restore()
-    if (staticStart || document.readyState === 'complete') settle()
+    if (staticStart || document.readyState === 'complete') settle(document.readyState === 'complete')
   }
   // Some browsers snapshot the history entry before pagehide. Commit a
   // completed gesture while the document is still active, including a return

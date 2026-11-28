@@ -89,26 +89,68 @@ test('errors from an illustration and a different module leave the cinematic rea
 
 test('a failed entry reopens the saved passage even when the initial link named another scene', async ({ page, hasTouch }) => {
   const entry = await entryURL(page)
-  for (const fragment of ['', '#scene-06']) {
-    await page.goto('./?restore=' + (fragment ? 'linked' : 'cover') + fragment)
+  for (const { query, fragment, scene } of [
+    { query: 'cover', fragment: '', scene: '13' },
+    { query: 'linked', fragment: '#scene-06', scene: '13' },
+    { query: 'same', fragment: '#scene-06', scene: '06' },
+  ]) {
+    await page.goto('./?restore=' + query + fragment)
     await expect(page.locator('[data-current-scene]')).toHaveCount(1)
     await page.evaluate(() => document.fonts.ready)
-    const words = page.locator('#scene-13 .beat-text').first()
+    const section = page.locator('#scene-' + scene)
+    const words = section.locator('.beat-text').last()
     // A reader's first gesture cancels pending alignment to the chapter link.
     if (hasTouch) await page.touchscreen.tap(55, 145)
     else await page.mouse.click(55, 145)
     await words.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await expect.poll(() => page.evaluate(() => history.state?.twoBladesReading?.scene)).toBe('scene-13')
+    await expect.poll(() => page.evaluate(() => {
+      const place = history.state?.twoBladesReading
+      return place?.y === scrollY ? place.scene : null
+    })).toBe('scene-' + scene)
     const before = await words.evaluate(el => el.getBoundingClientRect().top)
-    await page.route(entry, route => route.fulfill({ status: 503, body: '' }), { times: 1 })
-    await page.route('**/portrait/13.webp', route => route.fulfill({ status: 503, body: '' }), { times: 1 })
-    await page.reload()
-    await page.evaluate(() => document.fonts.ready)
+    const restoredURL = new URL(page.url())
+    expect(restoredURL.hash).toBe(fragment)
+    if (fragment !== '#scene-' + scene) restoredURL.hash = ''
+    const restoredAddress = restoredURL.pathname + restoredURL.search + restoredURL.hash
+    const entryId = await page.evaluate(() => {
+      history.replaceState({ ...history.state, readerBookmark: true }, '')
+      return history.state.twoBladesEntry
+    })
+    const image = section.locator('.scene-image')
+    const previewURL = new RegExp('/portrait/preview/' + scene + '\\.webp$')
+    let release!: () => void
+    const held = new Promise<void>(resolve => { release = resolve })
+    await page.route(entry, async route => {
+      if (fragment) await held
+      await route.fulfill({ status: 503, body: '' })
+    }, { times: 1 })
+    await page.route('**/portrait/' + scene + '.webp', route => route.fulfill({ status: 503, body: '' }), { times: 1 })
+    try {
+      await page.reload({ waitUntil: 'commit' })
+      if (fragment) {
+        // Restore the static passage and allow WebKit to paint it before the
+        // late module error completes navigation and reapplies a stale link.
+        await expect(image).toHaveAttribute('src', previewURL)
+        await image.evaluate(img => (img as HTMLImageElement).decode())
+        await expect(words).toBeInViewport()
+      }
+    } finally { release() }
+    await page.waitForLoadState('load')
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+    })
     await expect(page.locator('[data-current-scene]')).toHaveCount(0)
     await expect.poll(async () => Math.abs(await words.evaluate(el => el.getBoundingClientRect().top) - before)).toBeLessThan(3)
-    const image = page.locator('#scene-13 .scene-image')
+    expect(await page.evaluate(() => {
+      const state = history.state
+      const stored = JSON.parse(sessionStorage.getItem('two-blades:reading:' + state.twoBladesEntry)!)
+      return [location.pathname + location.search + location.hash, state.twoBladesEntry,
+        state.readerBookmark, state.twoBladesReading.address, stored[0]]
+    })).toEqual([restoredAddress, entryId, true, restoredAddress, restoredAddress])
     await image.scrollIntoViewIfNeeded()
-    await expect(image).toHaveAttribute('src', /portrait\/preview\/13\.webp/)
+    await expect(image).toHaveAttribute('src', previewURL)
     await image.evaluate(img => (img as HTMLImageElement).decode())
   }
 })
