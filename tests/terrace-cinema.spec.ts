@@ -46,9 +46,9 @@ test('sunlight reaches the earth, sunset clouds and open valley at normal readin
       const current = await stagePose(stage)
       expect(current).toBeGreaterThan(earlier)
       const progressPerFrame = (current - earlier) / 4
-      // Skip the unsampled interval, then paint consecutive frames through the cue.
-      const skipFrames = Math.floor((.45 - current) / progressPerFrame) - 4
-      if (skipFrames > 0) await page.clock.fastForward(skipFrames * 16)
+      // Render the approach in one browser call, then sample the first frame at the cue.
+      const approachFrames = Math.floor((.45 - current) / progressPerFrame) - 1
+      if (approachFrames > 0) await page.clock.runFor(approachFrames * 16)
       await expect.poll(async () => {
         await page.clock.runFor(16)
         return stagePose(stage)
