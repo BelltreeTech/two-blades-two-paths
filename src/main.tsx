@@ -40,10 +40,11 @@ function useEntryArtwork() {
 }
 
 function App() {
+  // Restore the requested scene before measuring which painting is current.
+  useLayoutEffect(preserveReadingHistory, [])
   const place = useScrollController()
   const current = place.scene
   const motion = useMotionEnabled()
-  useLayoutEffect(preserveReadingHistory, [])
   const priority = useEntryArtwork()
   useEffect(() => {
     const strip = document.querySelector<HTMLElement>('main.portrait-reader')!
