@@ -88,6 +88,8 @@ export function preserveReadingHistory(staticStart = false) {
       }
     } catch { /* The history entry is the fallback when storage is full. */ }
   }
+  const movedFromLink = () => staticStart && sceneFragment.test(location.hash) && inputY !== undefined
+    && Math.abs(scrollY - inputY) > 1 && document.readyState !== 'complete'
   function remember() {
     // Font substitution can emit scrollend before the cinematic handoff.
     if (staticStart && inputY === undefined && document.readyState !== 'complete') return
@@ -100,16 +102,14 @@ export function preserveReadingHistory(staticStart = false) {
     const section = anchor.closest<HTMLElement>('[data-scene]')
     // The browser can apply an initial chapter fragment when a delayed
     // module finishes. A reader who has moved on owns the current entry.
-    if (staticStart && inputY !== undefined && Math.abs(scrollY - inputY) > 1 && document.readyState !== 'complete') {
-      releaseFragment()
-    }
+    const movedAddress = movedFromLink() ? coverAddress() : undefined
     const place = {
-      address: scrollY === 0 ? coverAddress() : address(), y: scrollY, scene: section?.id,
+      address: movedAddress ?? (scrollY === 0 ? coverAddress() : address()), y: scrollY, scene: section?.id,
       // A chapter heading or score can occupy the space just outside a beat.
       // Retain that signed distance instead of snapping to the beat boundary.
       beat: anchor.dataset.beat, progress: (middle - rect.top) / Math.max(1, rect.height),
     }
-    savePlace(place)
+    savePlace(place, movedAddress)
   }
 
   const saved = readPlace()
@@ -165,13 +165,16 @@ export function preserveReadingHistory(staticStart = false) {
   // Some browsers snapshot the history entry before pagehide. Commit a
   // completed gesture while the document is still active, including a return
   // to the cover immediately before a reload of a chapter link.
-  const rememberCover = () => {
+  const rememberScroll = () => {
     if (scrollY === 0 && savedY !== 0) {
       cancelRestore()
       remember()
+    } else if (movedFromLink()) {
+      // A deferred entry can finish during a swipe, before scrollend.
+      remember()
     }
   }
-  window.addEventListener('scroll', rememberCover, { passive: true })
+  window.addEventListener('scroll', rememberScroll, { passive: true })
   document.addEventListener('scrollend', remember)
   const whenHidden = () => { if (document.hidden) remember() }
   window.addEventListener('pagehide', remember)
@@ -180,7 +183,7 @@ export function preserveReadingHistory(staticStart = false) {
     if (handoff && inputY !== undefined) remember()
     gestures.abort()
     cancelRestore()
-    window.removeEventListener('scroll', rememberCover)
+    window.removeEventListener('scroll', rememberScroll)
     document.removeEventListener('scrollend', remember)
     window.removeEventListener('pagehide', remember)
     document.removeEventListener('visibilitychange', whenHidden)

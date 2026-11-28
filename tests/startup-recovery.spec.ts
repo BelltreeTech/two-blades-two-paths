@@ -155,6 +155,53 @@ test('a failed entry reopens the saved passage even when the initial link named 
   }
 })
 
+test('finishing a failed entry preserves a reader’s in-progress page scroll', async ({ page, hasTouch }) => {
+  const entry = await entryURL(page)
+  await page.goto('./?swipe#scene-06')
+  await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '6')
+  await page.evaluate(() => document.fonts.ready)
+  if (hasTouch) await page.touchscreen.tap(55, 145)
+  else await page.mouse.click(55, 145)
+  await page.locator('#scene-06 .beat-text').last().evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await expect.poll(() => page.evaluate(() => history.state?.twoBladesReading?.y === scrollY)).toBe(true)
+
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  let firstMove = 0
+  await page.exposeFunction('releaseDuringScroll', (y: number) => { firstMove = y; release() })
+  await page.route(entry, async route => { await held; await route.fulfill({ status: 503, body: '' }) })
+  try {
+    await page.reload({ waitUntil: 'commit' })
+    const image = page.locator('#scene-06 .scene-image')
+    await expect(image).toHaveAttribute('src', /portrait\/preview\/06\.webp/)
+    await image.evaluate(img => (img as HTMLImageElement).decode())
+    await page.evaluate(() => {
+      window.addEventListener('keydown', event => {
+        if (!event.isTrusted || event.key !== 'PageDown') return
+        const start = scrollY
+        const onScroll = () => {
+          if (scrollY <= start + 2) return
+          window.removeEventListener('scroll', onScroll)
+          void (window as unknown as { releaseDuringScroll(y: number): Promise<void> }).releaseDuringScroll(scrollY)
+        }
+        window.addEventListener('scroll', onScroll, { passive: true })
+      }, { once: true })
+      window.addEventListener('load', () => { document.body.dataset.loadedY = String(scrollY) }, { once: true })
+    })
+    // A real PageDown remains in flight when the server answers. The browser
+    // must not go back to the initial chapter, even for the frame at load.
+    await page.keyboard.down('PageDown')
+    await expect.poll(() => firstMove).toBeGreaterThan(0)
+    await page.waitForLoadState('load')
+    const loadedY = await page.locator('body').getAttribute('data-loaded-y')
+    expect(Number(loadedY)).toBeGreaterThanOrEqual(firstMove - 1)
+    await expect(page).toHaveURL(/\?swipe$/)
+  } finally {
+    release()
+    await page.keyboard.up('PageDown')
+  }
+})
+
 test('the complete chapter is readable before the module arrives and keeps an active selection', async ({ page }) => {
   const entry = await entryURL(page)
   let release!: () => void
