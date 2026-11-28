@@ -169,17 +169,19 @@ test('reversing native input during a forward page scroll keeps the reader in co
   await visitScene(page, 14);
   const start = await page.evaluate(() => scrollY);
   await page.keyboard.press('PageDown');
-  await page.waitForFunction((y: number) => scrollY > y + 8, start, { polling: 'raf' });
+  // Capture forward travel before sending the opposite key. WebKit can
+  // complete the return before the next frame observed by the test driver.
+  const forward = await page.waitForFunction((y: number) => scrollY - y > 40 ? scrollY : false, start, { polling: 'raf' });
   await page.keyboard.press('PageUp');
-  const track = await page.evaluate(async () => {
-    const positions: number[] = [];
+  const track = await page.evaluate(async (beforeReverse: number) => {
+    const positions = [beforeReverse, scrollY];
     const until = performance.now() + 1100;
     do {
       await new Promise(requestAnimationFrame);
       positions.push(scrollY);
     } while (performance.now() < until);
     return positions;
-  });
+  }, Number(await forward.jsonValue()));
   expect(Math.max(...track) - track[track.length - 1]).toBeGreaterThan(40);
   expect(Math.min(...track)).toBeGreaterThan(0);
   await expect(page.locator('.passage')).toHaveCount(20);

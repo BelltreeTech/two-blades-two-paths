@@ -48,6 +48,14 @@ export function attachWeather(canvas: HTMLCanvasElement, stage: HTMLElement, sho
   const source = stage.querySelector<HTMLImageElement>('.scene-image') ?? undefined
   const frameInterval = 1000 / 24
   let width = 0, height = 0, last = -Infinity, previous = 0
+  function clearFrame() {
+    // A fractional DPR rounds the backing store up on some devices. Clear
+    // its actual pixel bounds, including the final row and column.
+    ctx.save()
+    ctx.resetTransform()
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    ctx.restore()
+  }
   function paint(progress: number, force = false) {
     previous = progress
     const moving = width > 0 && height > 0 && progress > 0 && progress < 1
@@ -59,7 +67,7 @@ export function attachWeather(canvas: HTMLCanvasElement, stage: HTMLElement, sho
     // Preserve the fractional frame on a 60 Hz screen so a 24 fps cue can
     // alternate two and three refreshes instead of always waiting for three.
     last = !force && moving && Number.isFinite(elapsed) ? now - elapsed % frameInterval : now
-    ctx.clearRect(0, 0, width, height)
+    clearFrame()
     if (!moving) return
     ctx.save()
     paintPlate(ctx, shot.name, progress, width, height, source)
@@ -83,6 +91,6 @@ export function attachWeather(canvas: HTMLCanvasElement, stage: HTMLElement, sho
   return { paint, stop() {
     observer.disconnect()
     canvas.dataset.running = 'false'
-    ctx.clearRect(0, 0, width, height)
+    clearFrame()
   } }
 }

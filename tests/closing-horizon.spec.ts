@@ -11,9 +11,15 @@ async function readEnding(page: Page) {
   return scene
 }
 
-async function seamDifference(page: Page, sky: Locator) {
-  const bounds = (await sky.boundingBox())!
-  const png = await page.screenshot({ scale: 'css' })
+async function seamDifference(page: Page, scene: Locator, sky: Locator) {
+  // The last beat can extend below a resized tablet viewport. Capture its
+  // containing scene so the painting and the page on both sides are present.
+  const png = await scene.screenshot({ scale: 'css' })
+  const bounds = await sky.evaluate(node => {
+    const rect = node.getBoundingClientRect()
+    const container = node.closest('[data-scene]')!.getBoundingClientRect()
+    return { x: rect.x - container.x, y: rect.y - container.y, width: rect.width, height: rect.height }
+  })
   return page.evaluate(async ({ bounds, encoded }) => {
     const image = new Image()
     image.src = 'data:image/png;base64,' + encoded
@@ -28,6 +34,9 @@ async function seamDifference(page: Page, sky: Locator) {
     for (const x of [bounds.x + 3, bounds.x + 8, bounds.x + bounds.width - 8, bounds.x + bounds.width - 3]) {
       for (const edge of [bounds.y, bounds.y + bounds.height]) {
         const referenceY = Math.floor(edge + (edge === bounds.y ? -3 : 3))
+        if (Math.floor(x) < 0 || Math.floor(x) >= tile.width || referenceY < 0 || referenceY >= tile.height) {
+          throw new Error('The scene capture must include both sides of each horizon seam')
+        }
         for (let y = Math.floor(edge) - 1; y <= Math.ceil(edge) + 1; y++) {
           for (let c = 0; c < 3; c++) {
             const ink = pixels[(y * tile.width + Math.floor(x)) * 4 + c]
@@ -69,7 +78,7 @@ test('only the final beat borrows the already-loaded sky, with readable lines an
       })
       expect(separate).toEqual({ next: 'And', below: true })
       expect((await measureReadingContrast(page, words)).minimum).toBeGreaterThanOrEqual(4.5)
-      expect(await seamDifference(page, sky)).toBeLessThanOrEqual(3)
+      expect(await seamDifference(page, scene, sky)).toBeLessThanOrEqual(3)
       const [left, right, bottom] = await sky.evaluate(el => {
         const style = getComputedStyle(el, '::before')
         const scale = parseFloat(style.backgroundSize) / 1086

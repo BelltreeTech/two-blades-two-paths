@@ -18,7 +18,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       CI: 'true'
       VITE_BASE_PATH: ${{ inputs.base_path || '/two-blades-two-paths/' }}

@@ -30,3 +30,31 @@ const conversations: RegisteredPainting[] = [
 test('the final greeting and the conversation after the match preserve the people while the courtyard quiets', async ({ page }) => {
   await checkRegisteredPaintings(page, conversations)
 })
+
+test('a loaded greeting plate supplies decoded colour to the curtain and valley samplers', async ({ page }) => {
+  await page.addInitScript(() => {
+    const ready = new WeakSet<HTMLImageElement>()
+    const greeting = '[data-scene="12"] .scene-image'
+    HTMLImageElement.prototype.decode = new Proxy(HTMLImageElement.prototype.decode, {
+      apply(method, image: HTMLImageElement, args) {
+        const decoded: Promise<void> = Reflect.apply(method, image, args)
+        if (!image.matches(greeting)) return decoded
+        return decoded.then(() => new Promise<void>(resolve => window.setTimeout(() => {
+          ready.add(image)
+          resolve()
+        }, 64)))
+      },
+    })
+    // A loaded async image can paint on the page before drawImage has its
+    // pixels. An early read produces a transparent patch, which must never
+    // become the permanent source for the moving white curtains or the mist.
+    CanvasRenderingContext2D.prototype.drawImage = new Proxy(CanvasRenderingContext2D.prototype.drawImage, {
+      apply(method, ctx: CanvasRenderingContext2D, args) {
+        const image = args[0]
+        if (image instanceof HTMLImageElement && image.matches(greeting) && !ready.has(image)) return
+        return Reflect.apply(method, ctx, args)
+      },
+    })
+  })
+  await checkRegisteredPaintings(page, [conversations[0]])
+})

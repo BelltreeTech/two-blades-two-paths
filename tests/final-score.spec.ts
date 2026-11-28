@@ -48,6 +48,10 @@ test('each point lights with its painting and only the scorer carries the lastin
 test('a later reading position and a return to the same score each receive a finite local cue', async ({ page }) => {
   await page.goto('./#scene-17')
   const scene = sceneAt(page, 17), score = scene.locator('[data-score]')
+  // A real reader's input ends the initial fragment restoration. A script-only
+  // scroll issued during pageshow can still be moved back to the painting.
+  await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '17')
+  await scene.locator('.portrait-heading').click()
   const enter = () => score.evaluate(el => scrollBy({ top: el.getBoundingClientRect().top - 38, behavior: 'instant' }))
   await enter()
   await expect(score).toHaveAttribute('data-score-alone', '')

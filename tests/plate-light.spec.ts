@@ -3,12 +3,21 @@ import { test, openBook, sceneAt, oracle } from './reader-harness'
 import { stagePose } from './playback-harness'
 
 async function advanceTo(page: Page, stage: Locator, target: number) {
-  for (let i = 0; i < 165; i++) {
-    const pose = await stagePose(stage)
-    if (pose >= target) return
-    await page.clock.runFor(32)
-  }
-  throw new Error('The painting did not reach the requested frame ' + target)
+  const before = await stagePose(stage)
+  await page.clock.runFor(64)
+  const measured = await stagePose(stage)
+  expect(measured, 'Playback advances across four animation frames').toBeGreaterThan(before)
+  const duration = 64 / (measured - before)
+  const remaining = (target - measured) * duration
+  // Skip unsampled frames, then let both the camera and 24 fps canvas draw
+  // normally around the requested cue. Read progress back from the stage.
+  if (remaining > 64) await page.clock.fastForward(Math.floor(remaining - 64))
+  await expect.poll(async () => {
+    await page.clock.runFor(16)
+    if (target === 1 && await stage.getAttribute('data-playback') !== 'complete') return 0
+    return stagePose(stage)
+  }, { intervals: [0] }).toBeGreaterThanOrEqual(target)
+  expect(await stagePose(stage)).toBeLessThanOrEqual(target + 32 / duration)
 }
 
 async function startPainting(page: Page, id: number) {
@@ -18,20 +27,21 @@ async function startPainting(page: Page, id: number) {
     await page.clock.runFor(16)
     return (await stage.getAttribute('data-playback')) === 'playing' && await stage.locator('.weather-canvas').count() === 1
   }).toBe(true)
+  await page.clock.runFor(32) // Establish the first animation-frame timestamp.
   return stage
 }
 
 // Inspect the actual foreground buffer. The CSS light can be visible even
 // when a missing canvas, wrong cue name or stale paint has lost the shot.
-function hasLight(canvas: Locator) {
-  return canvas.evaluate((node: HTMLCanvasElement) => {
+function hasLight(canvas: Locator, minimumAlpha = 8) {
+  return canvas.evaluate((node: HTMLCanvasElement, minimum) => {
     const ctx = node.getContext('2d')!
     const pixels = ctx.getImageData(0, 0, node.width, node.height).data
-    for (let alpha = 3; alpha < pixels.length; alpha += 64) {
-      if (pixels[alpha] > 8) return true
+    for (let alpha = 3; alpha < pixels.length; alpha += 4) {
+      if (pixels[alpha] > minimum) return true
     }
     return false
-  })
+  }, minimumAlpha)
 }
 
 test('directed paintings light up on their cues and leave a clean resting frame', async ({ page }) => {
@@ -54,7 +64,7 @@ test('directed paintings light up on their cues and leave a clean resting frame'
         expect(await hasLight(canvas), 'The greeting holds still before the first point').toBe(false)
       }
       await advanceTo(page, stage, 1)
-      expect(await hasLight(canvas), 'The complete story illustration is clear again').toBe(false)
+      expect(await hasLight(canvas, 0), 'The complete story illustration is clear again').toBe(false)
     })
   }
 })

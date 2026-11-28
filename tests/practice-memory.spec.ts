@@ -10,8 +10,17 @@ async function start(page: Page) {
   await page.clock.pauseAt(new Date('2026-01-01T10:01Z'))
   await page.goto('./#scene-15', { waitUntil: 'domcontentloaded' })
   const art = sceneAt(page, 15).locator('.portrait-stage')
-  await art.locator('.scene-image[src]').evaluate(el => (el as HTMLImageElement).decode())
   await art.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  // Entry priority can release the source before the near-scene observer reports.
+  // Start the cut only after the current cinematic reader has decoded its arena.
+  const arena = art.locator('.scene-image')
+  await expect.poll(() => arena.evaluate(async (image: HTMLImageElement) => {
+    if (image.dataset.fallback !== 'false' || !image.complete || !image.naturalWidth) return ''
+    try {
+      await image.decode()
+      return image.isConnected ? image.currentSrc : ''
+    } catch { return '' }
+  }), { message: 'Decoded arena artwork for scene 15' }).toMatch(/\/portrait\/15\.webp(?:\?|$)/)
   return art
 }
 

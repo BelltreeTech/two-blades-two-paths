@@ -94,7 +94,20 @@ export function PortraitScene({ scene, near, animate, current }: { scene: Scene;
   const previewURL = asset(preview)
   const atmosphereURL = asset('atmosphere/' + String(scene.id).padStart(2, '0') + '.webp')
   const stage = useRef<HTMLSpanElement>(null)
-  const animateFullArt = animate && near && !fallback && loadedSource === src
+  const [decodedSource, setDecodedSource] = useState('')
+  const needsAnimation = animate && near && !fallback && loadedSource === src
+  useLayoutEffect(() => {
+    if (!needsAnimation) { setDecodedSource(''); return }
+    const image = stage.current!.querySelector<HTMLImageElement>('.scene-image')!
+    let current = true
+    // Async images can dispatch load while canvas still reads transparent
+    // pixels. The painters cache pieces of this plate for the entire visit.
+    void image.decode().then(() => {
+      if (current && image.getAttribute('src') === src) setDecodedSource(src)
+    }).catch(() => { /* Keep the loaded illustration visible without motion. */ })
+    return () => { current = false }
+  }, [needsAnimation, src])
+  const animateFullArt = needsAnimation && decodedSource === src
   useLayoutEffect(() => {
     if (!animateFullArt) return
     const image = stage.current?.querySelector<HTMLImageElement>('.scene-image')
