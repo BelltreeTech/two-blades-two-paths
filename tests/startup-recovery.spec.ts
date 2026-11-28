@@ -136,6 +136,11 @@ test('a failed entry reopens the saved passage even when the initial link named 
         await expect(image).toHaveAttribute('src', previewURL)
         await image.evaluate(img => (img as HTMLImageElement).decode())
         await expect(words).toBeInViewport()
+        if (restoredURL.hash) {
+          // The reader can tap the visible sentence while its camera is loading.
+          if (hasTouch) await words.tap()
+          else await words.click()
+        }
       }
     } finally { release() }
     await page.waitForLoadState('load')
@@ -152,6 +157,25 @@ test('a failed entry reopens the saved passage even when the initial link named 
       return [location.pathname + location.search + location.hash, state.twoBladesEntry,
         state.readerBookmark, state.twoBladesReading.address, stored[0]]
     })).toEqual([restoredAddress, entryId, true, restoredAddress, restoredAddress])
+    if (restoredURL.hash) {
+      // WebKit can perform this native fragment alignment after the last
+      // layout frame. The saved paragraph wins until the reader intervenes.
+      const alignChapter = () => section.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
+      await alignChapter()
+      await expect.poll(async () => Math.abs(await words.evaluate(el => el.getBoundingClientRect().top) - before)).toBeLessThan(3)
+      await section.evaluate(el => {
+        const link = document.createElement('a')
+        link.href = '#' + el.id
+        link.textContent = 'Return to this chapter heading'
+        link.style.cssText = 'position: fixed; inset: 40% auto auto 1rem; z-index: 100'
+        document.body.append(link)
+      })
+      const link = page.getByRole('link', { name: 'Return to this chapter heading' })
+      if (hasTouch) await link.tap()
+      else await link.click()
+      await section.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      expect(Math.abs(await section.evaluate(el => el.getBoundingClientRect().top))).toBeLessThan(2)
+    }
     await image.scrollIntoViewIfNeeded()
     await expect(image).toHaveAttribute('src', previewURL)
     await image.evaluate(img => (img as HTMLImageElement).decode())
