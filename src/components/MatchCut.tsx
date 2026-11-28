@@ -96,7 +96,7 @@ export function MatchCut({ id, near, motion, staticBase }: { id: number; near: b
   }, [near, motion, shot])
   if (staticBase !== undefined) return <span className="match-cut" role="img" aria-label={shot.description}>
     <span className="match-painting" data-match-paint={shot.painting}>
-      <img alt="" loading="lazy" decoding="async" src={staticBase + 'cinema/' + shot.painting + '.webp'} data-ready="true" />
+      <img alt="" loading="lazy" decoding="async" fetchPriority="low" src={staticBase + 'cinema/' + shot.painting + '.webp'} data-ready="true" />
     </span>
   </span>
   const opening = (beats: CameraBeat[]) => ({ '--match-open-camera': frameCamera(beats, 0) } as CSSProperties)

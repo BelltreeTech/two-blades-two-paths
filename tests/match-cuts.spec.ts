@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test'
-import { sceneAt, test } from './reader-harness'
+import { expectImageFailures, sceneAt, test } from './reader-harness'
 import { changedPixels } from './visible-pixels'
 
 async function stillClock(page: Page) {
@@ -122,4 +122,16 @@ test.describe('the static edition of the final', () => {
     await expect(scene.locator('.match-lead')).toHaveCount(0)
     await expect(scene.locator('.match-score')).toHaveAccessibleName('Score: Sako 2, Mine 2')
   })
+})
+
+test('a failed portrait cannot hold back the independent match insert', async ({ page, baseURL }) => {
+  expectImageFailures(page, [new URL('portrait/16.webp', baseURL).href])
+  await page.route('**/portrait/16.webp', route => route.fulfill({ status: 503, body: '' }))
+  await stillClock(page)
+  const cut = await watchCut(page, 16)
+  await expect(sceneAt(page, 16).locator('.scene-image')).toHaveAttribute('data-fallback', 'true')
+  await expect(cut.locator('[data-match-paint="level-rally"] img')).toHaveAttribute('data-ready', 'true')
+  await page.clock.runFor(1480)
+  await expect(cut).toHaveAttribute('data-exposure', 'point')
+  await expect(sceneAt(page, 16).locator('.match-score')).toHaveAccessibleName('Score: Sako 2, Mine 2')
 })

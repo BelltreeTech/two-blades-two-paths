@@ -159,5 +159,6 @@ export function PortraitScene({ scene, near, animate, current }: { scene: Scene;
   const displayed = loadedSource === src ? src : waiting ? previewURL : undefined
   const closingSky = scene.effect === 'ending' && near && !bothFailed ? displayed : undefined
   return <ScenePage scene={scene} art={art} closingSky={closingSky}
-    panoramaReady={near && !fallback && loadedSource === src} motion={animate} />
+    panoramaReady={near && !fallback && loadedSource === src}
+    matchReady={near && (loadedSource === src || fallback)} motion={animate} />
 }
