@@ -1,173 +1,160 @@
-/* Each illustration reserves its real aspect ratio in the reading strip.
-   Text, pictures and the optical interludes move with the native document. */
-.strip-masthead {
-  position: relative; inset: auto; padding: max(12px,env(safe-area-inset-top)) var(--gutter) 4px;
-  background: #0c1224; z-index: auto;
-}
-.strip-masthead .folio { color: var(--gold); }
-.portrait-reader {
-  position: relative; background: #0c1224;
-}
-.portrait-reader .portrait-scene {
-  isolation: isolate; overflow: clip; background: transparent;
-}
-.portrait-scene::before { content: none; }
+/* The strip and every illustration reserve their final proportions before an
+   image is fetched. All reading, including the second beat, is native flow. */
+.strip-masthead, .portrait-reader, .portrait-stage { background: var(--night); }
+.portrait-reader, .portrait-story { position: relative; }
+.portrait-scene { position: relative; isolation: isolate; overflow: clip; }
 .portrait-story {
-  --overlap: clamp(32px,12vw,96px);
-  --breath: clamp(28px,9vw,72px);
-  position: relative; max-width: 58rem; margin-inline: auto;
-}
-.portrait-scene:is([data-scene="3"],[data-scene="12"],[data-scene="18"]) .portrait-story {
-  --overlap: clamp(24px,8vw,60px);
-  --breath: clamp(18px,5vw,40px);
-}
-.portrait-scene:is([data-scene="4"],[data-scene="13"],[data-scene="20"]) .portrait-story {
-  --breath: clamp(44px,13vw,90px);
+  display: flow-root; /* Keep the score’s closing margin inside its scene. */
+  --overlap: clamp(32px, 11vw, 72px);
+  --breath: clamp(28px, 8vw, 64px);
+  max-width: 58rem; margin-inline: auto;
 }
 .portrait-heading {
-  position: relative; z-index: 2; width: min(100%,48rem); margin: 0 auto clamp(-78px,-12vw,-32px);
-  padding: clamp(14px,4.5vw,38px) max(var(--gutter),env(safe-area-inset-left)) 0;
-  text-shadow: 0 2px 13px #060918;
+  position: relative; z-index: 2; width: min(100%, 48rem);
+  padding: 1.35rem max(var(--gutter), env(safe-area-inset-right)) 1.55rem max(var(--gutter), env(safe-area-inset-left));
+  margin: 0 auto -1.5rem; text-shadow: 0 1px 9px #111727; overflow-wrap: break-word;
 }
-.portrait-heading .chapter-line { justify-content: flex-start; font-size: 10px; }
-.portrait-heading h1 {
-  margin: 9px 0 0 -.035em; font-size: clamp(3.35rem,15vw,6.2rem); line-height: .86;
+.portrait-heading h1 { margin: .14em 0 0 -.028em; }
+.portrait-heading h2 { margin: .26em 0 0; }
+.opening .chapter-line { flex-wrap: wrap; }
+@media (max-width: 16rem) {
+  .portrait-heading :is(h1, h2) { -webkit-hyphens: auto; hyphens: auto; }
 }
-.portrait-heading h1 em { white-space: normal; }
-.portrait-heading h2 { margin: .26em 0 0; font-size: clamp(2rem,7vw,3.5rem); text-wrap: balance; }
-.portrait-stage, .portrait-sheet, .portrait-camera { display: block; }
-.portrait-stage {
-  position: relative; width: 100%; aspect-ratio: var(--portrait-ratio); overflow: clip;
-  background: #0c1224;
-  mask-image: linear-gradient(0deg,transparent,#000 13%,#000 92%,transparent);
+.opening .portrait-story {
+  --overlap: clamp(78px, calc(39vw + 700px - 100svh), 158px);
+  --title-space: clamp(205px, 57vw, 240px);
 }
-.portrait-camera {
-  width: 100%; height: 100%; transform-origin: var(--focus);
-  mask-image: linear-gradient(90deg,transparent,#000 1.8%,#000 98.2%,transparent);
-}
-@media (max-width: 649px) {
-  /* The title shares the open sky. Safari's expanded bottom bar then leaves
-     the start of the story visible without cropping either traveler. */
-  .opening .portrait-story {
-    --overlap: clamp(64px,24vw,100px);
-    --title-space: clamp(142px,calc(6px + 45vw),210px);
-  }
-  .opening .portrait-heading {
-    /* Larger lettering adds real space before the picture. Only the
-       ordinary two-line title shares the full height of the open sky. */
-    min-height: var(--title-space); margin-bottom: calc(-1 * var(--title-space));
-    padding-bottom: 2.5rem;
-    background: linear-gradient(#0c1224ed, #0c122493 58%, transparent);
-  }
+.opening .portrait-heading {
+  min-height: var(--title-space); margin-bottom: calc(-1 * var(--title-space));
+  padding-top: .75rem; padding-bottom: 2.5rem;
+  background: linear-gradient(180deg, var(--night) 0%, #151b2fe3 44%, #151b2fbc calc(100% - 2.2rem), #151b2f00 100%);
 }
 @media (min-width: 650px) {
   :root { --strip-width: clamp(21rem, 54svh, 41rem); }
-  body {
-    background: radial-gradient(ellipse at 50% 14rem,#20233b 0,#101528 48rem,#0c1020 86rem);
-  }
+  body { background: radial-gradient(ellipse at 50% 10rem, #27283c, #161a29 50rem, #101420 86rem); }
   .portrait-reader, .strip-masthead {
-    width: min(100%,var(--strip-width)); margin-inline: auto;
-    --gutter: clamp(24px,3.5svh,44px);
+    width: min(100%, var(--strip-width)); margin-inline: auto;
+    --gutter: clamp(24px, 3.5svh, 44px);
   }
   .portrait-story { container-type: inline-size; }
-  .opening .portrait-story {
-    --overlap: clamp(64px,10svh,104px);
-    --title-space: clamp(145px,22svh,225px);
-  }
-  .opening .portrait-heading {
-    min-height: var(--title-space); margin-bottom: calc(-1 * var(--title-space));
-    padding-bottom: 2.5rem;
-    background: linear-gradient(#0c1224ed,#0c122493 58%,transparent);
-  }
-  .portrait-heading h1 { font-size: clamp(3.35rem,15cqw,6.2rem); }
-  .portrait-heading h2 { font-size: clamp(2rem,8cqw,3.3rem); }
-  .portrait-passage { font-size: clamp(1.125rem,calc(.96rem + 1cqw),1.45rem); }
+  .opening .portrait-story { --title-space: clamp(200px, 22svh, 240px); --overlap: clamp(68px, 10svh, 100px); }
+  .portrait-heading h1 { font-size: clamp(3.45rem, 15.2cqw, 6.2rem); }
+  .portrait-heading h2 { font-size: clamp(2rem, 8cqw, 3.3rem); }
 }
+.portrait-stage, .portrait-sheet, .portrait-camera { display: block; }
+.portrait-stage {
+  position: relative; width: 100%; aspect-ratio: var(--portrait-ratio); overflow: clip;
+  -webkit-user-select: none; user-select: none; overflow-anchor: none;
+  mask-image: linear-gradient(0deg, transparent, #000 13%, #000 92%, transparent);
+}
+.portrait-camera { width: 100%; height: 100%; transform-origin: var(--focus); }
 .portrait-sheet { position: relative; width: 100%; height: 100%; }
-.cinematic-art { position: absolute; inset: 0; display: block; pointer-events: none; }
-.portrait-sheet .scene-image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.waiting-artwork { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+.scene-image { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
 .portrait-passage {
-  position: relative; font-size: clamp(1.125rem,calc(.97rem + .76vw),1.48rem);
-  line-height: 1.58; font-weight: 400; text-wrap: pretty; text-shadow: 0 1px 4px #060b18;
+  position: relative; font-size: clamp(1.25rem, calc(1.02rem + .82vw), 1.48rem);
+  line-height: 1.58; text-wrap: pretty; text-shadow: 0 1px 4px #0e1223;
 }
 .reading-beat { display: flow-root; position: relative; }
 .beat-text {
   display: block; position: relative; z-index: 1; isolation: isolate;
-  width: min(calc(100% - 2 * var(--gutter)),37ch); margin: calc(-1 * var(--overlap)) auto 0;
-  padding-bottom: var(--breath); color: #fff6e8;
+  width: min(calc(100% - 2 * var(--gutter)), 37ch); margin: 0 auto;
+  padding-bottom: var(--breath); color: var(--paper);
 }
-.beat-text::before {
+.reading-beat:first-child > .beat-text { margin-top: calc(-1 * var(--overlap)); }
+.reading-beat:not(:last-child) > .beat-text { padding-bottom: .52em; }
+.reading-beat:first-child > .beat-text::before {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
-  inset: -2.7rem calc((100% - 100vw)/2) 0;
-  background: linear-gradient(180deg,transparent,#0b1124d9 2.7rem,#0c1224f7 calc(100% - 1rem),#0c1224);
+  inset: -2.6rem calc((100% - 100vw) / 2) 0;
+  background: linear-gradient(180deg, transparent, #151b2fe8 2.55rem, var(--night) 6rem);
 }
-.quest .reading-beat:first-child .beat-text {
-  margin-top: 0; padding-top: .65rem; padding-bottom: .9rem;
+.beat-text em { font: italic 550 1.23em/1.22 'Cormorant Garamond', Georgia, serif; color: #eddff8; }
+[data-effect="signature"] .beat-text em { font-size: 1.45em; }
+[data-effect="ending"] .beat-text em { color: #ffdfb9; }
+.farewell-lines, .farewell-lines > span { display: block; }
+.farewell-lines > span { text-wrap: balance; }
+.farewell-lines > span + span { margin-top: .1em; }
+.closing-horizon {
+  position: absolute; inset: 0 0 .1rem; pointer-events: none;
+  container-type: size; background: var(--night);
 }
-.quest .reading-beat:first-child .portrait-stage { margin-top: -.35rem; }
-.quest .reading-beat:nth-child(2) .beat-text { margin-top: calc(-1 * var(--overlap)); }
-/* A camera move inside fixed-size art must never move the document's scroll
-   anchor. Leave the surrounding reading beats available to the browser. */
-.portrait-stage, .lens-field { -webkit-user-select: none; user-select: none; overflow-anchor: none; }
-.lens-field { display: block; position: relative; overflow: clip; }
-.lens-field {
-  width: 100%; aspect-ratio: 941 / 1672;
-  background: #111b38 url('/atmosphere/night-sky.webp') center / cover;
-  mask-image: linear-gradient(0deg,transparent,#000 14%,#000 90%,transparent);
+/* Keep the original 1086 × 1448 painting proportional at every text size.
+   This window is centred at (458,292) and fits inside 275 × 206 native
+   pixels. Its mountains are distant; the sun and both figures stay outside. */
+.closing-horizon::before {
+  content: ''; position: absolute; inset: 4px 0;
+  --painting-pixel: max(calc(100cqw / 275), calc(100cqh / 206));
+  background-image: var(--closing-plate, none);
+  background-repeat: no-repeat;
+  background-size: calc(1086 * var(--painting-pixel)) auto;
+  background-position: calc(50cqw - 458 * var(--painting-pixel)) calc(50cqh - 4px - 292 * var(--painting-pixel));
 }
-.registered-exposure, .telescope-view {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0;
+.closing-horizon::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, var(--night) 0% max(6px, 6%), #151b2fe8 15%, #151b2fa3 27%, #151b2f38 42%,
+      transparent 56% 71%, #151b2f94 87%, var(--night) min(calc(100% - 6px), 96%)),
+    linear-gradient(100deg, rgb(21 27 47 / .84), rgb(21 27 47 / .75) 64%, rgb(21 27 47 / .70));
 }
-.registered-exposure[data-ready="true"] { opacity: var(--background-exposure,0); }
-.memory-sky {
-  mask-image: radial-gradient(ellipse 47% 32% at 97% 5%,#000 75%,transparent 100%);
+.match-score {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: center; gap: .88rem;
+  width: max-content; max-width: 92%; margin: calc(-.55 * var(--breath)) auto var(--breath);
+  font: 550 .74rem/1.5 'Cinzel', Georgia, serif; letter-spacing: .055em;
+  border-block: 1px solid #bfa18755; padding: .26rem 1.35rem;
 }
-.telescope-view[data-ready="true"] { opacity: 1; }
-.telescope-view {
-  object-fit: contain; transform-origin: 46% 44%;
-  transform: scale(calc(.80 + .20 * var(--aperture,1))) rotate(calc(-3deg + 3deg * var(--aperture,1)));
-  mask-image: radial-gradient(circle farthest-corner at 46% 44%,
-    black calc(8% + var(--aperture,1) * 100%), transparent calc(17% + var(--aperture,1) * 100%));
+.score-side { display: inline-flex; align-items: center; gap: .65em; color: var(--lavender); }
+.score-side:last-child { color: var(--gold); }
+.score-side b { font: 550 1.18rem/1.3 'Lora', Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
+.score-divider { color: #c5b9b5; }
+.match-score[data-point="Mine"] { --point-ink: #ffdda7; --point-light: 248 168 93; }
+.match-score[data-point="Sako"] { --point-ink: #dcf2ff; --point-light: 143 207 244; }
+.match-score .scored {
+  position: relative; isolation: isolate; color: var(--point-ink);
 }
-.lens-field:has(.telescope-view[data-ready="true"])::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle farthest-corner at 46% 44%,
-    transparent calc(7% + var(--aperture,1) * 100%),
-    #aec7fa50 calc(10% + var(--aperture,1) * 100%),
-    #fff0ca91 calc(10.55% + var(--aperture,1) * 100%),
-    #77629134 calc(12.2% + var(--aperture,1) * 100%),
-    transparent calc(17% + var(--aperture,1) * 100%));
+.scored::before, .scored::after {
+  content: ''; position: absolute; pointer-events: none; left: 50%; transform: translateX(-50%);
 }
-.portrait-end {
-  width: 100%; text-align: center; color: var(--gold); font-size: 14px;
-  padding-bottom: max(2.6rem,env(safe-area-inset-bottom));
+.scored::before {
+  z-index: -1; top: -.14em; width: 2.15em; height: 1.62em; opacity: .14;
+  background: radial-gradient(ellipse, rgb(var(--point-light) / .43), rgb(var(--point-light) / .15) 47%, transparent 72%);
 }
-
-/* These masked copies move only a loose edge of the completed plate; eyes,
-   faces and bodies stay anchored to the reader's native scroll position. */
-.afterglow, .afterglow i { position: absolute; inset: 0; pointer-events: none; }
-.afterglow { --gust: 0; }
-.afterglow i {
-  background: var(--plate) center / 100% 100% no-repeat;
+/* This small, permanent stroke also identifies the last point without
+   colour, animation or script. The numeral itself never changes opacity. */
+.scored::after {
+  bottom: -.015em; width: .90em; height: max(1px, .075em);
+  background: linear-gradient(90deg, transparent, var(--point-ink) 33% 67%, transparent);
 }
-.afterglow .drifting-cloud {
-  mask-image: radial-gradient(ellipse 17% 4% at 77% 11%, black 32%, transparent 99%);
-  transform: translateX(calc(var(--gust) * 3px));
+.match-score[data-result="level"] .score-divider {
+  position: relative; color: #ebe0d6; text-shadow: -.14em 0 .48em #a5d0ef66, .14em 0 .48em #e6ae8766;
 }
-.afterglow .sleeve-tip {
-  mask-image: radial-gradient(ellipse 9% 4% at 13% 65%, black 18%, transparent 95%);
-  transform: translate(calc(var(--gust) * 1.9px),calc(var(--gust) * -.8px));
+.match-score[data-result="level"] .score-divider::after {
+  content: ''; position: absolute; left: 50%; bottom: -.16em;
+  width: 1.4em; height: 1px; transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #a5d0efa8 43%, transparent 50%, #e6ae87a8 57%, transparent);
 }
-.afterglow .hair-tip {
-  mask-image: radial-gradient(ellipse 7% 3% at 49% 40%, black 14%, transparent 94%);
-  transform: translateX(calc(var(--gust) * 1.8px));
+.match-score[data-result="final"] { --point-duration: 1.65s; border-bottom-color: #b8c8d18c; }
+.match-score[data-result="final"] .scored::after { width: 1.15em; }
+@media (prefers-reduced-motion: no-preference) {
+  .match-score[data-in-view]:is([data-point-cued], [data-score-alone]) .scored::before {
+    animation: point-light var(--point-duration, 1.2s) ease-out;
+  }
+  .match-score[data-in-view]:is([data-point-cued], [data-score-alone]) .scored::after {
+    animation: point-stroke var(--point-duration, 1.2s) ease-out;
+  }
 }
+@keyframes point-light {
+  0%, 100% { opacity: .14; }
+  32% { opacity: .94; }
+  55% { opacity: .68; }
+}
+@keyframes point-stroke {
+  0%, 100% { transform: translateX(-50%) scaleX(1); }
+  36% { transform: translateX(-50%) scaleX(1.68); }
+}
+.portrait-end { display: grid; justify-items: center; padding-bottom: max(3rem, env(safe-area-inset-bottom)); }
+.portrait-end span { width: 4.5rem; height: 2px; background: linear-gradient(90deg, transparent, var(--lavender), var(--gold), transparent); }
 @media (prefers-reduced-motion: reduce) {
-  .portrait-camera, .telescope-view { transform: none !important; }
-  .telescope-view { mask-image: none; }
-  .afterglow, .lens-field::after, .cinematic-art { display: none; }
-}
-
-.portrait-stage > .starlight {
-  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+  .portrait-camera { transform: none !important; }
+  .cinematic-art { display: none; }
 }

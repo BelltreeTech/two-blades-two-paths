@@ -4,7 +4,7 @@ import path from 'node:path';
 import { captureFrame, deployPath, expectNoOverflow, openBook, oracle, screenshots, test, visitScene } from './reader-harness';
 
 const layoutSizes: Record<string, Array<[number, number]>> = {
-  'iphone-webkit': [[393, 852], [852, 393], [375, 667]],
+  'iphone-webkit': [[393, 852], [852, 393], [320, 667]],
   'ipad-webkit': [[834, 1194], [1024, 768], [1194, 834]],
   'desktop-chromium': [[1440, 900], [1920, 1080], [1280, 320]],
 };
@@ -47,7 +47,7 @@ for (const [index, shape] of ['reference viewport', 'landscape viewport', 'resiz
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height });
     await openBook(page);
-    await expect(page.locator('[data-beat] .beat-text')).toHaveCount(23);
+    await expect(page.locator('[data-beat] .beat-text')).toHaveCount(27);
     for (const { id } of oracle.scenes) {
       const scene = await visitScene(page, id);
       const image = scene.locator('.scene-image');
@@ -70,7 +70,7 @@ for (const [index, shape] of ['reference viewport', 'landscape viewport', 'resiz
     const fifth = await visitScene(page, 5);
     const normal = await visiblePortrait(fifth.locator('.scene-image'));
     expect(normal.height).toBeGreaterThan(normal.width);
-    expect(normal.clipped, 'Scene 5 also keeps its portrait framing with camera motion enabled').toBeLessThan(2);
+    expect(Math.abs(normal.width - normal.height * normal.natural[0] / normal.natural[1]), 'Camera movement preserves the painted proportions').toBeLessThan(2);
     await captureFrame(page, 'scene-05-' + width + 'x' + height);
     const geometry = () => fifth.evaluate(el => ({ y: scrollY, art: el.querySelector('.portrait-stage')!.getBoundingClientRect().top,
       text: el.querySelector('.beat-text')!.getBoundingClientRect().top }));
@@ -119,15 +119,15 @@ for (const [index, shape] of ['reference viewport', 'landscape viewport', 'resiz
   });
 }
 
-// Watch the actual star paint while the fallback illustration is on screen.
+// Watch the actual particle paint while the fallback illustration is on screen.
 // The particle engine normally draws about every 65ms.
 function observePreview(scene: Locator) {
   return scene.evaluate(async section => {
     const prototype = CanvasRenderingContext2D.prototype;
     const fill = prototype.fill;
-    let starFills = 0, stayed = true, running = false, frames = 0;
+    let particleFills = 0, stayed = true, running = false, frames = 0;
     prototype.fill = new Proxy(fill, { apply(target, context: CanvasRenderingContext2D, args) {
-      if (context.canvas.classList.contains('starlight')) starFills++;
+      if (context.canvas.matches('canvas[data-running]')) particleFills++;
       return Reflect.apply(target, context, args);
     } });
     try {
@@ -137,10 +137,10 @@ function observePreview(scene: Locator) {
         const rect = section.getBoundingClientRect();
         const current = document.querySelector('[data-current-scene]')?.getAttribute('data-current-scene');
         stayed &&= rect.top <= innerHeight / 2 && rect.bottom >= innerHeight / 2 && current === section.getAttribute('data-scene');
-        running ||= section.querySelector('.starlight[data-running="true"]') !== null;
+        running ||= section.querySelector('canvas[data-running="true"]') !== null;
         frames++;
       } while (frames < 3 || performance.now() < until);
-      return { stayed, running, starFills };
+      return { stayed, running, particleFills };
     } finally { prototype.fill = fill; }
   });
 }
@@ -167,9 +167,9 @@ test('all twenty small previews keep the composition, description and text of th
     const image = scene.locator('.scene-image');
     await expect(image).toHaveAttribute('data-fallback', 'true');
     await expect(image).toHaveAttribute('src', deployPath + 'portrait/preview/' + name);
-    await expect(scene.locator('[data-illustration-motion]')).toHaveCount(0);
+    await expect(scene.locator('.cinematic-art')).toHaveCount(0);
     await expect(scene.locator('.camera')).toHaveCSS('transform', 'none');
-    expect(await observePreview(scene), 'Preview stays at scene ' + id + ' without painting stars').toEqual({ stayed: true, running: false, starFills: 0 });
+    expect(await observePreview(scene), 'Preview stays at scene ' + id + ' without emitting particles').toEqual({ stayed: true, running: false, particleFills: 0 });
     const full = await readFile('public/portrait/' + name);
     const measured = await image.evaluate(async (small: HTMLImageElement, bytes) => {
       const original = new Image();

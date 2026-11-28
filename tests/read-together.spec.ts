@@ -46,11 +46,11 @@ test('opening the story immediately supports silent, human-led reading at every 
       positions++;
     }
   }
-  expect(positions).toBe(23);
+  expect(positions).toBe(27);
   expect(await page.evaluate(() => window.__audioCalls)).toEqual([]);
 });
 
-test('the human reader can pause, discover and reread both beats in scenes seven, eight and eleven', async ({ page }, info) => {
+test('the human reader can pause, discover and reread both beats in the seven two-beat scenes', async ({ page }, info) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: undefined });
     Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined });
@@ -75,24 +75,43 @@ test('the human reader can pause, discover and reread both beats in scenes seven
         });
         await readAt(first);
         const start = await page.evaluate(() => scrollY);
-        // The next panel may come into view. The first line of its text waits below the fold.
-        expect(await answerClearance()).toBeGreaterThanOrEqual(0);
+        // The reply follows immediately in native flow. A stopped reader may see
+        // both beats on a tall display; time alone must never move or hide them.
+        const originalAnswer = await answerClearance();
+        const separation = await scene.evaluate(section => {
+          const spans = section.querySelectorAll('.beat-text');
+          const range = document.createRange();
+          range.selectNodeContents(spans[0]);
+          const first = range.getBoundingClientRect();
+          range.selectNodeContents(spans[1]);
+          return range.getBoundingClientRect().top - first.bottom;
+        });
+        expect(separation).toBeGreaterThanOrEqual(-1);
         await page.clock.fastForward(90_000);
         expect(await page.evaluate(() => scrollY)).toBe(start);
         expect(await passageReadable(first)).toBe(true);
-        expect(await answerClearance()).toBeGreaterThanOrEqual(0);
+        expect(await answerClearance()).toBeCloseTo(originalAnswer, 0);
 
+        const remaining = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY);
         await readAt(answer);
-        expect(await page.evaluate(() => scrollY)).toBeGreaterThan(start);
+        const replyY = await page.evaluate(() => scrollY);
+        if (remaining > 1) expect(replyY).toBeGreaterThan(start);
+        else {
+          // The last two paragraphs can already fit on the same display.
+          // The native bottom limit must keep the ending readable at rest.
+          expect(id).toBe(20);
+          expect(Math.abs(replyY - start)).toBeLessThanOrEqual(1);
+          expect(await passageReadable(answer)).toBe(true);
+        }
         await readAt(first);
         expect(await page.evaluate(() => scrollY)).toBe(start);
-        expect(await answerClearance()).toBeGreaterThanOrEqual(0);
+        expect(await answerClearance()).toBeCloseTo(originalAnswer, 0);
       });
     }
   }
 });
 
-test('native text selection across an illustration preserves the PDF words', async ({ page, browserName }) => {
+test('native text selection across an illustration preserves the original words', async ({ page, browserName }) => {
   await openBook(page);
   for (const [id, secondStarts] of secondBeat) {
     const scene = await visitScene(page, id);
@@ -100,8 +119,10 @@ test('native text selection across an illustration preserves the PDF words', asy
     for (const crossIllustration of [false, true]) {
       await scene.evaluate((section, across) => {
         const parts = section.querySelectorAll('.beat-text');
-        const first = parts[0].firstChild as Text;
-        const end = (across ? parts[1] : parts[0]).firstChild as Text;
+        const first = document.createTreeWalker(parts[0], NodeFilter.SHOW_TEXT).nextNode() as Text;
+        const contents = document.createTreeWalker(across ? parts[1] : parts[0], NodeFilter.SHOW_TEXT);
+        let end = contents.nextNode() as Text;
+        while (contents.nextNode()) end = contents.currentNode as Text;
         // Leave one character outside either end of the cross-picture selection.
         getSelection()!.setBaseAndExtent(first, across ? 1 : 0, end, end.length - (across ? 1 : 0));
       }, crossIllustration);
@@ -134,7 +155,31 @@ test('native text selection across an illustration preserves the PDF words', asy
       await page.keyboard.press('ControlOrMeta+v');
       const pasted = await sink.evaluate(field => { const value = field.value; field.remove(); return value; });
       await sink.dispose();
-      expect(pasted.replace(/\r?\n/g, ' '), 'Pasted PDF text from scene ' + id).toBe(expected);
+      expect(pasted.replace(/\r?\n/g, ' '), 'Pasted story text from scene ' + id).toBe(expected);
     }
   }
+});
+
+test.describe('static edition', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the accessible score, all twenty passages and linked art survive with JavaScript disabled', async ({ page }) => {
+    await page.goto('./#scene-17');
+    await expect(page).toHaveTitle('Two Blades, Two Paths — Beyond Number One');
+    const paragraphs = page.locator('.passage');
+    await expect(paragraphs).toHaveCount(20);
+    expect(await paragraphs.allTextContents()).toEqual(oracle.scenes.map(scene => scene.text));
+    await expect(page.locator('[data-score]')).toHaveCount(6);
+    const victory = page.locator('#scene-17');
+    await expect(victory.locator('[data-score]')).toHaveAccessibleName('Score: Sako 3, Mine 2');
+    const art = victory.locator('.scene-image');
+    await expect(art).toBeInViewport();
+    await expect(art).toHaveAttribute('src', /portrait\/17\.webp$/);
+    expect(await art.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      return img.naturalHeight > img.naturalWidth && img.naturalWidth >= 393;
+    })).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await expect(page.locator('#scene-01')).toHaveCount(1);
+  });
 });

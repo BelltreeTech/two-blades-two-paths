@@ -1,5 +1,33 @@
 import { expect, type Page } from '@playwright/test';
-import { openBook, sceneAt, test } from './reader-harness';
+import { openBook, oracle, sceneAt, test } from './reader-harness';
+
+test('chapter titles fit the iPhone reading column at 200% page zoom or text size', async ({ page }) => {
+  // Safari lays out a 393-point display at 196.5 CSS px when Page Zoom is 200%.
+  // Playwright takes integer viewport sizes, so test both sides of that width.
+  await page.setViewportSize({ width: 196, height: 426 });
+  await openBook(page);
+  await expect(page.locator('.opening .chapter-line')).toContainText(oracle.chapters[0].name);
+  await expect(page.locator('.portrait-heading h1')).toHaveText(oracle.title);
+  await expect(page.locator('.portrait-heading h2')).toHaveText(oracle.chapters.slice(1).map(chapter => chapter.name));
+  const headings = page.locator('.portrait-heading :is(.chapter-line, h1, h2, .subtitle)');
+  const sizes = [
+    { width: 160, textSize: '100%' }, { width: 196, textSize: '100%' }, { width: 197, textSize: '100%' },
+    { width: 320, textSize: '200%' }, { width: 393, textSize: '200%' },
+  ];
+  for (const { width, textSize } of sizes) {
+    await page.setViewportSize({ width, height: 426 });
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, textSize);
+    const clipped = await headings.evaluateAll(elements => elements.flatMap(heading => {
+      const column = heading.getBoundingClientRect();
+      const text = document.createRange();
+      text.selectNodeContents(heading);
+      const outside = [...text.getClientRects()].some(line =>
+        line.left < column.left - 1 || line.right > column.right + 1);
+      return outside ? [heading.textContent] : [];
+    }));
+    expect(clipped, 'Chapter titles extending outside the ' + width + 'px column at ' + textSize + ' text size').toEqual([]);
+  }
+});
 
 // A headless browser cannot operate iPadOS Safari’s Page Menu. Replay the
 // layout-width/scale sequence captured in Mobile Safari, while the browser
@@ -32,7 +60,7 @@ test('page zoom keeps the visible paragraph and optical pinch leaves native scro
   await installViewportControls(page);
   await openBook(page);
   await setPageZoom(page, 1);
-  const text = sceneAt(page, 17).locator('.beat-text');
+  const text = sceneAt(page, 17).locator('.beat-text').first();
   await text.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '17');
   const center = () => text.evaluate(el => { const box = el.getBoundingClientRect(); return (box.top + box.height / 2) / innerHeight; });
@@ -52,7 +80,7 @@ test('page zoom keeps the visible paragraph and optical pinch leaves native scro
 test('a zoom wheel event lets a simultaneous column reflow preserve the reading position', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openBook(page);
-  const passage = sceneAt(page, 17).locator('.beat-text');
+  const passage = sceneAt(page, 17).locator('.beat-text').first();
   await passage.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '17');
   // Replay the event and layout change together. Headless browsers do not

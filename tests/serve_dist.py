@@ -9,7 +9,7 @@ dist = Path(__file__).resolve().parents[1] / "dist"
 if not (dist / "index.html").is_file():
     raise SystemExit("Build the app before running browser tests.")
 
-base = os.getenv("VITE_BASE_PATH", "/one-sky-many-stories/").strip("/")
+base = os.getenv("VITE_BASE_PATH", "/two-blades-two-paths/").strip("/")
 with TemporaryDirectory() as folder:
     root = Path(folder)
     if base:

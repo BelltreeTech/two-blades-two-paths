@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 // Compare the actual foreground to the composited pixels under each text
 // fragment, including any photographic detail and the scene's gradient.
 // The background sample covers the whole rendered line box, including spaces.
-export async function measureReadingContrast(page: Page, text: Locator) {
+export async function measureReadingContrast(page: Page, text: Locator, maskSelector = '.passage, .passage .beat-text, .passage .beat-text *') {
   const lines = await text.evaluate(element => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     const fragments = [];
@@ -27,7 +27,7 @@ export async function measureReadingContrast(page: Page, text: Locator) {
   if (!lines.length) throw Error('Contrast requires visible text fragments');
 
   const mask = await page.addStyleTag({ content: `
-    .passage, .passage .beat-text {
+    ${maskSelector} {
       color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important;
     }` });
   let background: Buffer;

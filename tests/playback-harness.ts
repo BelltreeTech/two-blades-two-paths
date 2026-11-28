@@ -9,11 +9,13 @@ export async function waitForPose(stage: Locator, minimum: number) {
   await expect.poll(() => stagePose(stage), { intervals: [16, 32, 50] }).toBeGreaterThanOrEqual(minimum)
 }
 
-export async function enterPainting(page: Page, id: number, focusY = .5) {
+export async function enterPainting(page: Page, id: number, focusY?: number) {
   const stage = sceneAt(page, id).locator('.portrait-stage')
   await stage.evaluate((art, focus) => {
     const bounds = art.getBoundingClientRect()
-    scrollBy({ top: bounds.top + bounds.height * focus - innerHeight / 2, behavior: 'instant' })
+    const subject = getComputedStyle(art).getPropertyValue('--focus').trim().split(/\s+/)
+    const focusY = focus ?? parseFloat(subject[1]) / 100
+    scrollBy({ top: bounds.top + bounds.height * focusY - innerHeight / 2, behavior: 'instant' })
   }, focusY)
   await expect(stage).toHaveAttribute('data-playback', /^(playing|complete)$/)
   return stage

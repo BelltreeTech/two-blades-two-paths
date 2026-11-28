@@ -1,8 +1,10 @@
-export function ReadingHeader({ current, total }: { current: number; total: number }) {
+import { asset } from '../data/edition'
+
+export function ReadingHeader({ current, total, icon = asset('paths.svg') }: { current?: number; total: number; icon?: string }) {
   return <header className="masthead strip-masthead">
     <div className="edition-mark">
-      <span className="emblem" aria-hidden="true"><i /><b>✦</b></span>
-      <span>Cinematic Edition</span>
+      <img src={icon} width="25" height="25" alt="" />
+      <span>Cinematic Web Edition</span>
     </div>
     <span className="folio" data-current-scene={current}>{total} scenes</span>
   </header>

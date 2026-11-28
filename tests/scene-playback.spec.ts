@@ -74,74 +74,23 @@ test('a hidden tab pauses its shot, and reduced motion keeps the static painting
   expect(await sceneAt(page, 14).locator('.passage').textContent()).toBe(oracle.scenes[13].text)
 })
 
-test('a shallow landscape viewport waits for the star cluster, the book and the notebook to enter', async ({ page }) => {
+test('a shallow landscape viewport waits for the subject of the shot to enter', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 320 })
   await page.clock.install()
   await openBook(page)
-  // These marks come from the subjects on the upright artwork. A strip of the
-  // painted subject remains above the viewport although half a screen is filled.
-  for (const [id, topMark, center] of [[7, .115, .18], [12, .51, .58], [18, .448, .57]]) {
+  for (const id of [6, 15, 20]) {
     const stage = sceneAt(page, id).locator('.portrait-stage')
-    const visibleFraction = await stage.evaluate((el, mark) => {
-      const r = el.getBoundingClientRect()
-      scrollBy({ top: r.top + r.height * mark + 10, behavior: 'instant' })
-      const actual = el.getBoundingClientRect()
-      return (Math.min(innerHeight, actual.bottom) - Math.max(0, actual.top)) / Math.min(actual.height, innerHeight)
-    }, topMark)
-    expect(visibleFraction).toBeGreaterThan(.5)
+    await stage.evaluate(art => scrollBy({
+      top: art.getBoundingClientRect().top - innerHeight * .65, behavior: 'instant',
+    }))
     await expect(stage).toHaveAttribute('data-playback', 'waiting')
     await page.clock.fastForward(6000)
     expect(await stagePose(stage)).toBe(0)
-    await enterPainting(page, id, center)
+    await enterPainting(page, id)
     await waitForPose(stage, .01)
+    const readingPosition = await page.evaluate(() => scrollY)
     await page.clock.fastForward(5500)
     await expect(stage).toHaveAttribute('data-playback', 'complete')
-  }
-})
-
-test('the grandmother’s memory and the final three friends remain in view when their films begin', async ({ page }) => {
-  await page.setViewportSize({ width: 393, height: 852 })
-  await page.clock.install()
-  await openBook(page)
-  // With half a portrait visible, the lamp and book in scene four can already
-  // be on screen while the grandmother is above it. Approaching scene twenty
-  // from the cover can likewise show only sky, before the friends enter.
-  for (const { id, direction, subjects, center } of [
-    { id: 4, direction: 'from below', subjects: [.15, .60], center: .375 },
-    { id: 20, direction: 'from above', subjects: [.62, .76], center: .695 },
-  ]) {
-    const stage = sceneAt(page, id).locator('.portrait-stage')
-    async function showFraction(fraction: number) {
-      await stage.evaluate((el, { fraction, fromBelow }) => {
-        const r = el.getBoundingClientRect()
-        const exposed = Math.min(r.height, innerHeight) * fraction
-        const top = fromBelow ? exposed - r.height : innerHeight - exposed
-        scrollBy({ top: r.top - top, behavior: 'instant' })
-      }, { fraction, fromBelow: direction === 'from below' })
-    }
-    const landmarks = () => stage.locator('.portrait-sheet').evaluate((sheet, marks) => {
-      const r = sheet.getBoundingClientRect()
-      return marks.map(mark => {
-        const y = r.top + r.height * mark
-        return y >= 0 && y < innerHeight
-      })
-    }, subjects)
-    await showFraction(.12)
-    await expect(stage).toHaveAttribute('data-playback', 'waiting')
-    await showFraction(.50)
-    await page.clock.runFor(96)
-    expect(await landmarks()).toContain(false)
-    await page.clock.fastForward(6000)
-    await expect(stage).toHaveAttribute('data-playback', 'waiting')
-    expect(await stagePose(stage)).toBe(0)
-
-    await enterPainting(page, id, center)
-    await waitForPose(stage, .01)
-    expect(await landmarks()).toEqual([true, true])
-    const readingPosition = await page.evaluate(() => scrollY)
-    await page.clock.fastForward(5600)
-    await expect(stage).toHaveAttribute('data-playback', 'complete')
-    expect(await landmarks()).toEqual([true, true])
     expect(await page.evaluate(() => scrollY)).toBe(readingPosition)
   }
 })

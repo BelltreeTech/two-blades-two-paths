@@ -1,7 +1,9 @@
-# One Sky, Many Stories
+# Two Blades, Two Paths
 
-This repository owns the cinematic web edition. Keep the PDF and book production files outside the web project. Preserve the exact English passages, punctuation and scene order.
+This checkout owns the cinematic web edition. Its parent is the One Sky, Many Stories reader at commit 53814a2e20ad0c242fe2a8bd6dabd9277506c3a5. Keep the production packet, character sheet, PNG masters and PDF outside this repository.
 
-Use React, TypeScript, Vite, GSAP ScrollTrigger, Canvas and project CSS. Keep native scroll, the newly drawn portrait plates at their original aspect ratios on every viewport, including on rotation or when an image falls back to its smaller preview, readable HTML and a static reduced-motion mode. Bound image fetching and drawing to the reading area. Add scene-specific camera effects through the scene timeline. Use the English in story.json without retyping it. The scene direction and reading beats are recorded in specs/portrait-edition/spec.md.
+The production packet's storyboard/pages.json owns the English passages, order, beats and scores. Import its accepted artwork using scripts/prepare_web_assets.py in the packet. Use the generated WebP files and actual dimensions in src/data/story.json. The final match scoreboard lists Sako first and Mine second.
 
-Run type checks, production build and Playwright. Review rendered screens at 393 × 852 in WebKit and test the Pages subpath. Stage intended files only. Creating a remote, pushing or publishing requires the owner's permission and target account.
+Keep the existing native scroll, reading history, bounded image loading and recovery, GSAP on-entry lifecycle, selectable HTML, self-hosted fonts and static reduced-motion reading. Portrait plates retain their complete aspect ratio across viewports.
+
+Run npm ci, npm run typecheck, npm run build and npm test. Inspect all twenty scenes in 393 × 852 WebKit at the configured base path. Obtain the owner's approval of the target and visibility before adding a remote, pushing or publishing.

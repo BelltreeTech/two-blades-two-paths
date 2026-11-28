@@ -1,20 +1,9 @@
-export interface Scene {
-  id: number
-  chapter: number
-  text: string
-  alt: string
-  image: string
-  width: number
-  height: number
-}
+import story from './story.json'
 
-export const chapters = [
-  { numeral: 'I', name: 'The Starry Hill' },
-  { numeral: 'II', name: 'Subaru' },
-  { numeral: 'III', name: 'The Seven Sisters' },
-  { numeral: 'IV', name: 'Matariki' },
-  { numeral: 'V', name: 'One Sky' },
-] as const
+export type Scene = (typeof story.scenes)[number]
+export const chapters = story.chapters
+export const chapterOpeners = new Set(chapters.map((_, index) =>
+  story.scenes.find(scene => scene.chapter === index + 1)!.id))
 
 export function asset(path: string) {
   return import.meta.env.BASE_URL + path
