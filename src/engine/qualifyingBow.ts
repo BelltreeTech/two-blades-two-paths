@@ -1,3 +1,5 @@
+import { paintArenaExposure } from './arenaExposure'
+import { paintArenaWind } from './arenaWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
 
@@ -145,6 +147,7 @@ function settlingPetal(ctx: CanvasRenderingContext2D, detail: Details, p: number
 export function paintQualifyingBow(ctx: CanvasRenderingContext2D, shot: string,
   progress: number, width: number, height: number, source?: HTMLImageElement): void {
   if (shot !== 'tournament-form' || progress <= 0 || progress >= 1 || width <= 0 || height <= 0) return
+  paintArenaExposure(ctx, shot, progress, width, source)
   ctx.save()
   ctx.scale(width / plateWidth, height / plateHeight)
   valleyRiver(ctx, progress)
@@ -157,4 +160,5 @@ export function paintQualifyingBow(ctx: CanvasRenderingContext2D, shot: string,
     }
   }
   ctx.restore()
+  paintArenaWind(ctx, shot, progress, width)
 }
