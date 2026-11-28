@@ -1,47 +1,42 @@
 import { expect } from '@playwright/test'
-import { test, openBook, oracle } from './reader-harness'
+import { test, openBook, oracle, sceneAt } from './reader-harness'
 import { enterPainting, waitForPose } from './playback-harness'
 
-test('every painting plays to completion over still, verbatim English, then yields to reduced motion', async ({ page }) => {
+test('each painting moves over verbatim English and releases its effects outside the reading area', async ({ page }) => {
   await page.clock.install()
   await openBook(page)
-  const signatures = new Set<string>()
-  for (const { id, text } of oracle.scenes) {
-    const scene = page.locator('[data-scene="' + id + '"]')
-    const stage = await enterPainting(page, id, id === 7 ? .18 : id === 12 ? .65 : id === 18 ? .57 : .5)
+  const shots = new Set<string>();
+  for (const { id, text, effect } of oracle.scenes) {
+    const scene = sceneAt(page, id)
+    const stage = await enterPainting(page, id)
     await waitForPose(stage, .005)
-    const overlay = scene.locator('[data-illustration-motion]')
-    await expect(overlay).toHaveAttribute('data-illustration-motion', String(id))
+    const shot = await stage.getAttribute('data-shot')
+    expect(shot).toBeTruthy()
+    shots.add(shot!)
+    const overlay = stage.locator('.cinematic-art')
     await expect(overlay).toHaveAttribute('aria-hidden', 'true')
+    await expect(scene).toHaveAttribute('data-effect', effect)
     expect(await scene.locator('.passage').textContent()).toBe(text)
-    const geometry = () => scene.locator('.beat-text').first().evaluate(el => ({
-      y: scrollY, paragraphTop: el.getBoundingClientRect().top,
+    const capture = () => stage.evaluate(art => ({
+      camera: getComputedStyle(art.querySelector('.camera')!).transform,
+      light: getComputedStyle(art.querySelector('.shot-light')!).opacity,
+      y: scrollY,
+      paragraph: art.closest('section')!.querySelector('.beat-text')!.getBoundingClientRect().top,
     }))
-    const readingPosition = await geometry()
-    const details = overlay.locator('[data-painted-detail]')
-    const ink = () => details.locator(':scope > i').evaluateAll(nodes => nodes.map(node => {
-      const style = (node as HTMLElement).style
-      return style.transform + '|' + style.opacity
-    }).join('/'))
-    const initial = await ink()
-    if (id === 12) {
-      await expect(overlay.locator('.leo-book img')).toHaveAttribute('data-decoded', 'true')
-      signatures.add('leo-book')
-    } else {
-      const names = await details.evaluateAll(nodes => nodes.map(n => n.getAttribute('data-painted-detail')).join('/'))
-      expect(names).toBeTruthy()
-      signatures.add(names)
-    }
-    await page.clock.fastForward(1800)
+    const before = await capture()
+    await page.clock.fastForward(1600)
     await expect(stage).toHaveAttribute('data-playback', 'playing')
-    if (id !== 12) expect(await ink(), 'A still reader sees the ink move in scene ' + id).not.toBe(initial)
+    const middle = await capture()
     await page.clock.fastForward(5500)
     await expect(stage).toHaveAttribute('data-playback', 'complete')
-    expect(await geometry(), 'Playback preserves the reader’s paragraph, scene ' + id).toEqual(readingPosition)
-    expect(await page.locator('[data-illustration-motion]').count()).toBeLessThanOrEqual(4)
+    const after = await capture()
+    expect(new Set([before, middle, after].map(s => s.camera + '/' + s.light)).size, 'Camera or light changes in scene ' + id).toBeGreaterThan(1)
+    expect([middle.y, after.y]).toEqual([before.y, before.y])
+    expect([middle.paragraph, after.paragraph]).toEqual([before.paragraph, before.paragraph])
+    expect(await page.locator('.cinematic-art').count()).toBeLessThanOrEqual(4)
   }
-  expect(signatures.size).toBe(20)
+  expect(shots.size, 'Each storyboard scene has its own camera direction').toBe(20)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(page.locator('[data-illustration-motion], [data-playback]')).toHaveCount(0)
+  await expect(page.locator('.cinematic-art, [data-playback]')).toHaveCount(0)
   await expect(page.locator('#scene-20 .passage')).toHaveText(oracle.scenes[19].text)
 })

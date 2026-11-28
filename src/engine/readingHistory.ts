@@ -1,7 +1,7 @@
 // A fresh tab starts at the cover. Only the browser history entry that the
 // reader actually leaves carries its place when Safari rebuilds the document.
-export function preserveReadingHistory() {
-  const entryKey = 'oneSkyReading'
+export function preserveReadingHistory(staticStart = false) {
+  const entryKey = 'twoBladesReading'
   const address = () => location.pathname + location.search + location.hash
   const sceneFragment = /^#scene-(0[1-9]|1[0-9]|20)$/
   const coverAddress = () => sceneFragment.test(location.hash) ? location.pathname + location.search : address()
@@ -15,12 +15,12 @@ export function preserveReadingHistory() {
   // Browsers may snapshot history.state before pagehide. Associate a tab's
   // final scroll offset with this history entry while the document is active.
   function storageKey() {
-    let id = history.state?.oneSkyEntry
+    let id = history.state?.twoBladesEntry
     if (typeof id !== 'string') {
       id = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
-      history.replaceState({ ...history.state, oneSkyEntry: id }, '')
+      history.replaceState({ ...history.state, twoBladesEntry: id }, '')
     }
-    return 'one-sky:reading:' + id
+    return 'two-blades:reading:' + id
   }
   function readPlace() {
     try {
@@ -33,17 +33,59 @@ export function preserveReadingHistory() {
     return history.state?.[entryKey]
   }
 
+  const gestures = new AbortController()
+  let inputY: number | undefined
+  if (staticStart) {
+    const engage = () => { inputY ??= scrollY }
+    for (const type of ['pointerdown', 'wheel', 'keydown', 'focusin']) {
+      window.addEventListener(type, engage, { passive: true, signal: gestures.signal })
+    }
+  }
+  // Find-in-page can move to another passage without sending a key, wheel
+  // or pointer event to the document. Keep a visible selection in place.
+  function preserveSelection() {
+    const selection = getSelection()
+    if (!selection) return
+    if (!selection.rangeCount) {
+      // MobileSafari's Find on Page moves the viewport but exposes no DOM
+      // range. Its selection changes precede and accompany that movement.
+      document.getElementById('root')?.setAttribute('data-empty-selection', '')
+      inputY ??= scrollY
+      if (Math.abs(scrollY - inputY) <= 1) return
+    } else {
+      if (selection.isCollapsed || !selection.anchorNode?.parentElement?.closest('#root')) return
+      const rect = selection.getRangeAt(0).getBoundingClientRect()
+      if (rect.bottom <= 0 || rect.top >= innerHeight) return
+      inputY ??= scrollY
+    }
+    cancelRestore()
+    if (linkedScene && location.hash) {
+      const origin = document.getElementById(linkedScene)
+      if (origin && Math.abs(origin.getBoundingClientRect().top) > 1) releaseFragment()
+    }
+  }
+  if (staticStart) document.addEventListener('selectionchange', preserveSelection, { signal: gestures.signal })
   let savedY: number | undefined
   function remember() {
+    // Font substitution can emit scrollend before the cinematic handoff.
+    if (staticStart && inputY === undefined && document.readyState !== 'complete') return
     const middle = innerHeight / 2
     const elements = document.querySelectorAll<HTMLElement>('[data-beat]')
     const anchor = Array.from(elements).find(element => element.getBoundingClientRect().bottom >= middle)
+      ?? elements[elements.length - 1]
     if (!anchor) return
     const rect = anchor.getBoundingClientRect()
     const section = anchor.closest<HTMLElement>('[data-scene]')
+    // The browser can apply an initial chapter fragment when a delayed
+    // module finishes. A reader who has moved on owns the current entry.
+    if (staticStart && inputY !== undefined && Math.abs(scrollY - inputY) > 1 && document.readyState !== 'complete') {
+      releaseFragment()
+    }
     const place = {
       address: scrollY === 0 ? coverAddress() : address(), y: scrollY, scene: section?.id,
-      beat: anchor.dataset.beat, progress: Math.max(0, Math.min(1, (middle - rect.top) / Math.max(1, rect.height))),
+      // A chapter heading or score can occupy the space just outside a beat.
+      // Retain that signed distance instead of snapping to the beat boundary.
+      beat: anchor.dataset.beat, progress: (middle - rect.top) / Math.max(1, rect.height),
     }
     try {
       const key = storageKey()
@@ -88,22 +130,21 @@ export function preserveReadingHistory() {
       const top = scrollY + rect.top + rect.height * saved.progress - innerHeight / 2
       window.scrollTo({ top, behavior: 'instant' })
     }
-    // On iPad Safari the first layout can use fallback fonts and the browser
-    // can still be settling its own offset when document.fonts.ready fires.
-    // Recompute on the first displayed frame, unless the reader intervened.
     const options = { once: true, passive: true, signal: restoration.signal }
     for (const input of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(input, cancelRestore, options)
-    window.addEventListener('pageshow', event => {
-      if (!event.persisted) requestAnimationFrame(() => {
+    // A reloaded document may mount before or after pageshow. Both Safari’s
+    // fragment handling and font substitution can move the native viewport.
+    const settle = () => requestAnimationFrame(() => {
+      if (restoration.signal.aborted) return
+      restore()
+      void document.fonts.ready.then(() => {
         if (!restoration.signal.aborted) restore()
         cancelRestore()
       })
-    }, options)
-    restore()
-    const restored = scrollY
-    void document.fonts.ready.then(() => {
-      if (!restoration.signal.aborted && Math.abs(scrollY - restored) < 2) restore()
     })
+    window.addEventListener('pageshow', event => { if (!event.persisted) settle() }, options)
+    restore()
+    if (staticStart || document.readyState === 'complete') settle()
   }
   // Some browsers snapshot the history entry before pagehide. Commit a
   // completed gesture while the document is still active, including a return
@@ -119,7 +160,9 @@ export function preserveReadingHistory() {
   const whenHidden = () => { if (document.hidden) remember() }
   window.addEventListener('pagehide', remember)
   document.addEventListener('visibilitychange', whenHidden)
-  return () => {
+  return (handoff = false) => {
+    if (handoff && inputY !== undefined) remember()
+    gestures.abort()
     cancelRestore()
     window.removeEventListener('scroll', rememberCover)
     document.removeEventListener('scrollend', remember)

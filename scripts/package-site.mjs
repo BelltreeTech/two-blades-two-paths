@@ -11,19 +11,22 @@ if (!existsSync(join(dist, 'index.html'))) {
   throw new Error('Run the Vite production build before packaging.');
 }
 
-const required = new Set(['index.html', 'star.svg', 'atmosphere/night-sky.webp', 'portrait/telescope.webp', 'portrait/ridge.webp', 'portrait/before-memory.webp', 'motion/leo-book.webp', 'motion/hill-lantern.webp',
-  'motion/ridge-runners.webp', 'motion/unwritten-sky.webp', 'motion/myth-sky.webp', 'motion/sisters-ascent.webp',
-  'motion/pegasus-gilt.webp', 'motion/matariki-paint.webp',
-  'cinema/prologue.webp', 'cinema/veranda.webp', 'cinema/myth.webp', 'cinema/lake.webp',
-  'cinema/valley.webp', 'cinema/cloudbank.webp', 'cinema/cloud-descent.webp',
-  'cinema/cherry-bough.webp', 'cinema/cherry-petals.webp']);
-for (const scene of story.scenes) {
-  const filename = String(scene.id).padStart(2, '0') + '.webp';
-  required.add(scene.image);
-  required.add('atmosphere/' + filename);
-  required.add('portrait/' + filename);
-  required.add('portrait/preview/' + filename);
-  if (scene.portrait) required.add(scene.portrait.image);
+const required = new Set(['index.html', 'paths.svg']);
+if (story.scenes.length !== 20) throw new Error('The book must contain exactly 20 scenes.');
+for (const [index, scene] of story.scenes.entries()) {
+  const filename = String(index + 1).padStart(2, '0') + '.webp';
+  if (scene.id !== index + 1 || scene.image !== 'art/' + filename ||
+      scene.portrait?.image !== 'portrait/' + filename || scene.portrait?.preview !== 'portrait/preview/' + filename) {
+    throw new Error('Invalid story asset paths for scene ' + (index + 1));
+  }
+  if (!(scene.width > scene.height && scene.height > 0 &&
+        scene.portrait.height > scene.portrait.width && scene.portrait.width > 0 &&
+        scene.portrait.previewHeight > scene.portrait.previewWidth && scene.portrait.previewWidth > 0)) {
+    throw new Error('Missing or invalid native art dimensions for scene ' + scene.id);
+  }
+  for (const path of [scene.image, scene.portrait.image, scene.portrait.preview, 'atmosphere/' + filename]) {
+    required.add(path);
+  }
 }
 
 // Ship the notices from the installed, lockfile-pinned packages with the runtime.

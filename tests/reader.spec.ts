@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { measureReadingContrast } from './readability';
-import { test, type PDFPage, screenshots, deployPath, secondBeat, oracle, openBook, sceneAt, visitScene, readAt, expectReadable, passageReadable, expectNoOverflow, captureFrame } from './reader-harness';
+import { test, type StoryPage, screenshots, deployPath, secondBeat, oracle, openBook, sceneAt, visitScene, readAt, expectReadable, passageReadable, expectNoOverflow, captureFrame } from './reader-harness';
 
 function sha256(bytes: Buffer) {
   return createHash('sha256').update(bytes).digest('hex');
@@ -19,7 +19,7 @@ test('the whole opening sentence fits above phone browser chrome without scrolli
   const firstSentence = oracle.scenes[0].text.slice(0, oracle.scenes[0].text.indexOf('.') + 1);
   const lines = await sceneAt(page, 1).locator('.beat-text').evaluate((paragraph, sentence) => {
     const node = paragraph.firstChild!;
-    if (!node.textContent?.startsWith(sentence)) throw new Error('Opening sentence differs from the PDF');
+    if (!node.textContent?.startsWith(sentence)) throw new Error('Opening sentence differs from the storyboard');
     const range = document.createRange();
     range.setStart(node, 0);
     range.setEnd(node, sentence.length);
@@ -31,19 +31,25 @@ test('the whole opening sentence fits above phone browser chrome without scrolli
     expect(line.top).toBeGreaterThanOrEqual(0);
     expect(line.bottom).toBeLessThanOrEqual(height - 12);
   }
-  const roomAboveLuna = await sceneAt(page, 1).evaluate(section => {
-    document.documentElement.style.fontSize = '200%';
-    const art = section.querySelector('.portrait-stage')!.getBoundingClientRect();
-    const title = section.querySelector('h1')!.getBoundingClientRect();
-    // Luna is the highest of the three faces, just below the top quarter
-    // of this specific illustration. A wrapped title must stay in the sky.
-    return art.top + .25 * art.height - title.bottom;
+  const title = sceneAt(page, 1).locator('h1');
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const bounds = await title.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(394);
+  const coverClearance = await sceneAt(page, 1).evaluate(scene => {
+    // Sako is the higher traveler on the approved cover plate. Her head
+    // starts just below 37% of the picture, below the valley ridge.
+    const art = scene.querySelector('.scene-image')!.getBoundingClientRect();
+    const subtitle = scene.querySelector('.subtitle')!.getBoundingClientRect();
+    return art.top + art.height * .37 - subtitle.bottom;
   });
-  expect(roomAboveLuna).toBeGreaterThan(0);
+  expect(coverClearance, 'Enlarged title and subtitle stay above the two travelers').toBeGreaterThan(0);
+  await expectNoOverflow(page);
 });
 
-test('twenty illustrations and passages match the PDF in the production reader', async ({ page }, info) => {
-  // Decoding and sampling all 23 composed text frames can exceed 90 s on iPad WebKit in CI.
+test('twenty illustrations and passages match the storyboard in the production reader', async ({ page }, info) => {
+  // Decoding and sampling all 27 composed text frames can exceed 90 s on iPad WebKit in CI.
   test.setTimeout(180_000);
   const deviceName = info.project.name.split('-')[0];
   const resources = new Map<string, Response>();
@@ -54,7 +60,11 @@ test('twenty illustrations and passages match the PDF in the production reader',
   await expect(page.getByRole('main')).toHaveCount(1);
   const story = JSON.parse(await readFile('src/data/story.json', 'utf8'));
   expect(story.title).toBe(oracle.title);
-  expect(story.scenes.map(({ id, text, width, height }: PDFPage) => ({ id, text, width, height }))).toEqual(oracle.scenes);
+  expect(story.scenes.map(({ id, text, beats, effect, score }: StoryPage) => ({ id, text, beats, effect, score }))).toEqual(oracle.scenes);
+  const paragraphs = await page.locator('.passage').allTextContents();
+  expect(paragraphs).toEqual(oracle.scenes.map(scene => scene.text));
+  const words = paragraphs.flatMap(text => text.match(/\b\w+(?:[’'-]\w+)*\b/g) ?? []);
+  expect(words).toHaveLength(594);
   expect(oracle.scenes.map(scene => scene.id)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(oracle.title, { ignoreCase: true });
@@ -63,7 +73,7 @@ test('twenty illustrations and passages match the PDF in the production reader',
   // Late scenes should not already have fetched every original at initial load.
   expect([...resources.keys()].filter(url => url.includes('/portrait/')).length).toBeLessThan(20);
   for (const source of oracle.scenes) {
-    await test.step('Read PDF page ' + source.id, async () => {
+    await test.step('Read storyboard page ' + source.id, async () => {
       const scene = await visitScene(page, source.id);
       const passage = scene.locator('.passage');
       expect(await passage.textContent(), 'The original text appears once, verbatim and in order').toBe(source.text);
@@ -98,22 +108,17 @@ test('twenty illustrations and passages match the PDF in the production reader',
       await expectNoOverflow(page);
       const name = deviceName === 'desktop' && source.id === 1 ? 'desktop-opening' : deviceName + '-' + String(source.id).padStart(2, '0');
       await captureFrame(page, name);
+      if (info.project.name === 'iphone-webkit') {
+        await mainImage.evaluate(img => img.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await captureFrame(page, name + '-painting');
+        await readAt(passage.locator('[data-beat="1"] .beat-text'));
+      }
       const firstContrast = await measureReadingContrast(page, passage.locator('[data-beat="1"] .beat-text'));
       measurements.push({ scene: source.id, beat: 1, ...firstContrast });
       expect(firstContrast.minimum, 'Visible text against the actual background on scene ' + source.id).toBeGreaterThanOrEqual(4.5);
       if (beatStart) {
-        if (source.id === 7 || source.id === 11) {
-          await mainImage.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-          await mainImage.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-          await captureFrame(page, deviceName + '-' + String(source.id).padStart(2, '0') + '-art');
-        }
         const answer = passage.locator('[data-beat="2"] .beat-text');
         await readAt(answer);
-        if (source.id === 8) {
-          const lens = scene.locator('.telescope-view');
-          await expect(lens).toHaveAttribute('data-ready', 'true');
-          await expect.poll(() => lens.evaluate(el => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.99);
-        }
         await captureFrame(page, deviceName + '-' + String(source.id).padStart(2, '0') + '-answer');
         const result = await measureReadingContrast(page, answer);
         measurements.push({ scene: source.id, beat: 2, ...result });
@@ -121,14 +126,8 @@ test('twenty illustrations and passages match the PDF in the production reader',
       }
     });
   }
-  expect(measurements).toHaveLength(23);
+  expect(measurements).toHaveLength(27);
   await writeFile(path.join(screenshots, deviceName + '-reading-contrast.json'), JSON.stringify(measurements, null, 2) + '\n');
-  for (const file of ['portrait/telescope.webp', 'portrait/ridge.webp', 'portrait/before-memory.webp']) {
-    const served = resources.get(new URL(file, page.url()).href);
-    expect(served, file + ' was fetched on the reading route').toBeDefined();
-    expect(served!.headers()['content-type']).toMatch(/^image\/webp\b/);
-    expect(sha256(await served!.body())).toBe(sha256(await readFile(path.join('public', file))));
-  }
   expect([...resources.keys()].filter(url => new URL(url).pathname.includes('/art/'))).toEqual([]);
 
   const fonts = await page.evaluate(() => [...document.fonts]
@@ -243,15 +242,16 @@ test('rotating the reading strip preserves the same passage and vertical artwork
 test('live motion preference stops particles and permits rereading in both directions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await openBook(page);
-  const canvas = page.locator('canvas[data-running]');
-  await expect(canvas).toHaveCount(1);
-  await expect(canvas).toHaveAttribute('data-running', 'true');
+  const active = page.locator('canvas[data-running="true"]');
+  await enterPainting(page, 1);
+  await expect.poll(() => active.count()).toBeGreaterThan(0);
   await expectReadable(await visitScene(page, 8));
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(canvas).toHaveAttribute('data-running', 'false');
+  await expect(active).toHaveCount(0);
   for (const id of [9, 7, 20, 1]) await expectReadable(await visitScene(page, id));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(canvas).toHaveAttribute('data-running', 'true');
+  await enterPainting(page, 1);
+  await expect.poll(() => active.count()).toBeGreaterThan(0);
   await expectReadable(await visitScene(page, 4));
 });
 

@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const origin = 'http://127.0.0.1:4182';
 const publicURL = process.env.PLAYWRIGHT_PUBLIC_URL;
-const baseURL = publicURL || origin + (process.env.VITE_BASE_PATH || '/one-sky-many-stories/');
+const baseURL = publicURL || origin + (process.env.VITE_BASE_PATH || '/two-blades-two-paths/');
 
 export default defineConfig({
   testDir: './tests',

@@ -13,7 +13,7 @@ test('Safari history preserves a reading pause, and a fresh link opens at the co
   const startingTop = await position();
   const words = await text.textContent();
   const address = page.url();
-  await page.goto(new URL('star.svg', address).href);
+  await page.goto(new URL('paths.svg', address).href);
   await page.goBack();
   await text.waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -36,20 +36,20 @@ test('Safari history preserves a reading pause, and a fresh link opens at the co
   const linked = await context.newPage();
   try {
     const coverURL = new URL('?reader=family&reader=two', address);
-    const chapterURL = new URL('#scene-05', coverURL);
+    const chapterURL = new URL('#scene-06', coverURL);
     await linked.goto(chapterURL.href);
     await expect(linked).toHaveURL(chapterURL.href);
-    const fifth = linked.locator('[data-scene="5"]');
-    await expect(linked.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '5');
-    const image = fifth.locator('.scene-image');
-    await expect(image).toHaveAttribute('src', /\/portrait\/05\.webp$/);
+    const signature = linked.locator('[data-scene="6"]');
+    await expect(linked.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '6');
+    const image = signature.locator('.scene-image');
+    await expect(image).toHaveAttribute('src', /\/portrait\/06\.webp$/);
     const inView = await image.evaluate(async (img: HTMLImageElement) => {
       await img.decode();
       const bounds = img.getBoundingClientRect();
       return img.naturalHeight > img.naturalWidth && bounds.height > bounds.width && bounds.bottom > 0 && bounds.top < innerHeight;
     });
     expect(inView).toBe(true);
-    expect(await fifth.locator('.passage').textContent()).toBe(oracle.scenes[4].text);
+    expect(await signature.locator('.passage').textContent()).toBe(oracle.scenes[5].text);
     await linked.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await expect(linked.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '1');
     // WebKit can resolve an old fragment after pageshow. On the next load
@@ -63,10 +63,10 @@ test('Safari history preserves a reading pause, and a fresh link opens at the co
     // Updating that outgoing page's URL would lose the history entry.
     await linked.goto('about:blank');
     await linked.goto(chapterURL.href);
-    await expect(linked.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '5');
+    await expect(linked.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '6');
     const entry = await linked.evaluate(() => {
       history.replaceState({ ...history.state, familyBookmark: true }, '');
-      return history.state.oneSkyEntry;
+      return history.state.twoBladesEntry;
     });
     await Promise.all([
       linked.waitForEvent('load'),
@@ -74,7 +74,7 @@ test('Safari history preserves a reading pause, and a fresh link opens at the co
     ]);
     await expect(linked).toHaveURL(coverURL.href);
     await expect.poll(() => linked.evaluate(() => scrollY)).toBe(0);
-    expect(await linked.evaluate(() => [history.state.oneSkyEntry, history.state.familyBookmark])).toEqual([entry, true]);
+    expect(await linked.evaluate(() => [history.state.twoBladesEntry, history.state.familyBookmark])).toEqual([entry, true]);
   } finally {
     await linked.close();
   }
@@ -96,7 +96,7 @@ test('reloading during an unfinished scroll keeps the last paragraph in this his
     }),
   ]);
   await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '6');
-  await expect.poll(() => page.locator('#scene-06 .beat-text').evaluate(el => {
+  await expect.poll(() => page.locator('#scene-06 .beat-text').first().evaluate(el => {
     const rect = el.getBoundingClientRect();
     return Math.abs((rect.top + rect.bottom - innerHeight) / 2);
   })).toBeLessThan(4);
@@ -118,7 +118,7 @@ test('a full session store leaves the current paragraph available in browser his
     };
     document.querySelector('#scene-17 .beat-text')!.scrollIntoView({ block: 'center', behavior: 'instant' });
   });
-  await expect.poll(() => page.evaluate(() => history.state?.oneSkyReading?.scene)).toBe('scene-17');
+  await expect.poll(() => page.evaluate(() => history.state?.twoBladesReading?.scene)).toBe('scene-17');
   await page.reload();
   await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '17');
   expect(await page.evaluate(() => sessionStorage.getItem('reader-test-other-entry'))).toBe('keep');
@@ -140,8 +140,8 @@ test('the cover remains in view after a slow chapter reload finishes laying out 
   const current = page.locator('[data-current-scene]');
   await expect(current).toHaveAttribute('data-current-scene', '5');
   await settledLayout();
-  const entry = await page.evaluate(() => history.state.oneSkyEntry);
-  await page.locator('#scene-06 .beat-text').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const entry = await page.evaluate(() => history.state.twoBladesEntry);
+  await page.locator('#scene-06 .beat-text').first().evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(current).toHaveAttribute('data-current-scene', '6');
   await settledLayout();
   await page.reload();
@@ -152,6 +152,32 @@ test('the cover remains in view after a slow chapter reload finishes laying out 
   await page.reload();
   await expect(page).toHaveURL(/\?reader=family$/);
   await settledLayout();
-  expect(await page.evaluate(() => ({ y: scrollY, entry: history.state.oneSkyEntry }))).toEqual({ y: 0, entry });
+  expect(await page.evaluate(() => ({ y: scrollY, entry: history.state.twoBladesEntry }))).toEqual({ y: 0, entry });
   await expect(current).toHaveAttribute('data-current-scene', '1');
+});
+
+test('a chapter heading and a final score remain under the same reading position after reload', async ({ page, browserName }) => {
+  // The shorter viewport includes ordinary iPhone Safari's address bar.
+  if (browserName === 'webkit' && page.viewportSize()!.width < 500) {
+    await page.setViewportSize({ width: 393, height: 695 });
+  } else if (browserName === 'chromium') {
+    await page.setViewportSize({ width: 1280, height: 800 });
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  for (const selector of ['#scene-05 .portrait-heading', '#scene-17 .match-score', '#scene-18 .beat-text']) {
+    const target = page.locator(selector);
+    await page.evaluate(() => document.fonts.ready);
+    await target.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => history.state?.twoBladesReading?.y === scrollY)).toBe(true);
+    const before = await target.evaluate(el => el.getBoundingClientRect().top);
+    await page.reload();
+    await target.waitFor();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+    });
+    await expect.poll(async () => Math.abs((await target.evaluate(el => el.getBoundingClientRect().top)) - before)).toBeLessThan(3);
+  }
 });

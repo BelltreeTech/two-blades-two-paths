@@ -3,16 +3,76 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b1025" />
-    <meta name="description" content="Follow Luna, Leo and Noah through twenty illustrated scenes under one starry sky." />
+    <meta name="theme-color" content="#151b2f" />
+    <meta name="description" content="Read the illustrated story of Sako and Mine, two friends at a mountain school with different ideas about winning." />
     <!-- Safari can restore its old viewport after fonts load. Let the reader
          restore the saved paragraph when reopening an existing story entry. -->
-    <script>if (history.state?.oneSkyEntry) history.scrollRestoration = 'manual'</script>
-    <title>One Sky, Many Stories — Cinematic Edition</title>
-    <link rel="icon" href="%BASE_URL%star.svg" type="image/svg+xml" />
+    <script>
+      if (history.state?.twoBladesEntry) history.scrollRestoration = 'manual'
+    </script>
+    <title>Two Blades, Two Paths — Beyond Number One</title>
+    <link rel="stylesheet" href="/src/styles/reader.css" />
+    <link rel="stylesheet" href="/src/styles/portrait.css" />
+    <link rel="stylesheet" href="/src/styles/atmosphere.css" />
+    <link rel="icon" href="%BASE_URL%paths.svg" type="image/svg+xml" />
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script id="reader-entry" type="module" src="/src/main.tsx"></script>
+    <noscript id="static-book"><!-- static reader --></noscript>
+    <script>
+      {
+        const root = document.getElementById('root')
+        const template = document.createElement('template')
+        template.innerHTML = document.getElementById('static-book').textContent
+        const images = template.content.querySelectorAll('.scene-image')
+        for (const image of images) {
+          image.dataset.staticSrc = image.getAttribute('src')
+          image.removeAttribute('src')
+        }
+        root.append(template.content)
+        const restore = /* reading history */ (() => {})
+        const stopHistory = restore(true)
+        const watch = new AbortController()
+        root.addEventListener('error', event => {
+          const image = event.target
+          if (!(image instanceof HTMLImageElement) || !image.dataset.preview || image.dataset.switched) return
+          image.dataset.switched = 'true'
+          image.src = image.getAttribute('src') === image.dataset.preview ? image.dataset.staticSrc : image.dataset.preview
+        }, { capture: true, signal: watch.signal })
+        let entrySettled = false
+        function showPaintings() {
+          for (const image of images) {
+            const bounds = image.getBoundingClientRect()
+            if (bounds.top >= innerHeight) break
+            if (bounds.bottom <= 0 || image.dataset.switched) continue
+            const url = entrySettled ? image.dataset.staticSrc : image.dataset.preview
+            if (image.getAttribute('src') !== url) {
+              image.parentElement.style.background = 'var(--night) center / 100% 100% no-repeat url("' + image.dataset.atmosphere + '")'
+              image.loading = 'eager'
+              image.src = url
+            }
+          }
+        }
+        // Deferred modules settle before DOMContentLoaded. A pending preview
+        // can hold window.load even when the full painting is already available.
+        document.addEventListener('DOMContentLoaded', () => {
+          entrySettled = true
+          showPaintings()
+        }, { once: true, signal: watch.signal })
+        // Fast starts give the cinematic reader first choice of the artwork.
+        const timer = setTimeout(() => {
+          showPaintings()
+          for (const type of ['scroll', 'resize']) {
+            window.addEventListener(type, showPaintings, { passive: true, signal: watch.signal })
+          }
+        }, 320)
+        root.addEventListener('reader-ready', () => {
+          clearTimeout(timer)
+          watch.abort()
+          stopHistory(true)
+        }, { once: true })
+      }
+    </script>
   </body>
 </html>

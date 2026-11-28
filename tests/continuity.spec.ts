@@ -4,10 +4,10 @@ import { expectImageFailures, openBook, oracle, sceneAt, test, visitScene } from
 const portrait = { width: 393, height: 852 };
 const landscape = { width: 852, height: 393 };
 
-test('rotating at the telescope keeps the same reading beat within the continuous strip', async ({ page }) => {
+test('rotating at the tournament victory keeps the same reading beat within the continuous strip', async ({ page }) => {
   await page.setViewportSize(landscape);
   await openBook(page);
-  const scene = await visitScene(page, 8);
+  const scene = await visitScene(page, 17);
   const second = scene.locator('[data-beat="2"] .beat-text');
   const position = () => second.evaluate(el => {
     const rect = el.getBoundingClientRect();
@@ -18,14 +18,14 @@ test('rotating at the telescope keeps the same reading beat within the continuou
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   for (const viewport of [portrait, landscape, portrait]) {
     await page.setViewportSize(viewport);
-    await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '8');
+    await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '17');
     await expect(second).toHaveCount(1);
     await expect.poll(async () => Math.abs(await position() - .5)).toBeLessThan(.035);
-    await expect(scene.locator('.scene-image')).toHaveAttribute('src', /\/portrait\/08\.webp$/);
+    await expect(scene.locator('.scene-image')).toHaveAttribute('src', /\/portrait\/17\.webp$/);
   }
 });
 
-test('a recovered portrait paints the sisters’ actual hair, sleeve and cloud edges', async ({ page, baseURL }) => {
+test('a recovered full portrait re-enables the camera and effects', async ({ page, baseURL }) => {
   await page.setViewportSize(portrait);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   expectImageFailures(page, [new URL('portrait/11.webp', baseURL).href]);
@@ -43,24 +43,12 @@ test('a recovered portrait paints the sisters’ actual hair, sleeve and cloud e
   await image.evaluate((el: HTMLImageElement) => el.decode());
   await scene.locator('.portrait-stage').evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(scene.locator('.portrait-stage')).toHaveAttribute('data-playback', 'playing');
-  const displacements = await scene.locator('.afterglow').evaluate(async el => {
-    const edges = [...el.querySelectorAll('i')];
-    const peak = edges.map(() => 0);
-    const until = performance.now() + 1200;
-    while (performance.now() < until) {
-      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-      edges.forEach((edge, index) => {
-        const style = getComputedStyle(edge);
-        if (style.backgroundImage === 'none' || !edge.getClientRects().length) return;
-        const matrix = new DOMMatrixReadOnly(style.transform);
-        peak[index] = Math.max(peak[index], Math.hypot(matrix.m41, matrix.m42));
-      });
-    }
-    return peak;
-  });
-  await test.info().attach('recovered-edges.json', { body: JSON.stringify({ cloud: displacements[0], sleeve: displacements[1], hair: displacements[2] }), contentType: 'application/json' });
-  expect(displacements).toHaveLength(3);
-  expect(Math.min(...displacements), 'Every rendered edge moves after the original portrait returns').toBeGreaterThan(.02);
+  const camera = scene.locator('.camera');
+  const transform = () => camera.evaluate(node => getComputedStyle(node).transform);
+  const entry = await transform();
+  await expect.poll(transform).not.toBe(entry);
+  await expect(scene.locator('.cinematic-art')).toBeAttached();
+  await expect(scene.locator('.portrait-stage')).toHaveAttribute('data-playback', 'complete');
 });
 
 test('a transient 503 while online recovers in place and a persistent failure has a bounded retry', async ({ page, baseURL }) => {
@@ -109,7 +97,7 @@ test('a transient 503 while online recovers in place and a persistent failure ha
 test('resizing only the window height keeps the broad-screen reading column on the same paragraph', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openBook(page);
-  const passage = page.locator('[data-scene="17"] .beat-text');
+  const passage = page.locator('[data-scene="17"] .beat-text').first();
   await passage.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '17');
   for (const height of [650, 900]) {
@@ -133,8 +121,35 @@ test('an explicit scroll during reflow takes the reader to the requested paragra
     document.querySelector('#scene-17 .beat-text')!.scrollIntoView({ block: 'center', behavior: 'instant' });
   });
   await expect(page.locator('[data-current-scene]')).toHaveAttribute('data-current-scene', '17');
-  await expect.poll(() => page.locator('#scene-17 .beat-text').evaluate(el => {
+  await expect.poll(() => page.locator('#scene-17 .beat-text').first().evaluate(el => {
     const bounds = el.getBoundingClientRect();
     return Math.abs((bounds.top + bounds.bottom - innerHeight) / 2);
   })).toBeLessThan(3);
+});
+
+test('a reader can reach a new passage offline and recover its full portrait on reconnection', async ({ page, context, baseURL }) => {
+  await openBook(page);
+  // These are the local art resources the reader can enter while offline.
+  const unreachable = oracle.scenes.flatMap(({ id }) => ['portrait', 'portrait/preview', 'atmosphere']
+    .map(folder => new URL(folder + '/' + String(id).padStart(2, '0') + '.webp', baseURL).href));
+  expectImageFailures(page, unreachable);
+  await context.setOffline(true);
+  try {
+    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+    const scene = await visitScene(page, 17);
+    const image = scene.locator('.scene-image');
+    const text = scene.locator('.beat-text').first();
+    await text.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(image).toHaveAttribute('data-fallback', 'true');
+    expect(await scene.locator('.passage').textContent()).toBe(oracle.scenes[16].text);
+    const y = await page.evaluate(() => scrollY);
+    await context.setOffline(false);
+    await expect.poll(() => image.evaluate(async (el: HTMLImageElement) => {
+      try { await el.decode(); } catch { return false; }
+      return new URL(el.currentSrc).pathname.endsWith('/portrait/17.webp') && el.naturalWidth >= 393;
+    })).toBe(true);
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+  } finally {
+    await context.setOffline(false);
+  }
 });

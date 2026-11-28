@@ -1,15 +1,15 @@
 import { memo, useEffect, useRef, useState } from 'react'
-import { chapters, type Scene } from '../data/edition'
+import { chapters, chapterOpeners, type Scene } from '../data/edition'
 import { PortraitScene } from './PortraitScene'
 
-export const SceneRenderer = memo(function SceneRenderer({ scene, current, motion, prefetch }: { scene: Scene; current: boolean; motion: boolean; prefetch: boolean }) {
+export const SceneRenderer = memo(function SceneRenderer({ scene, current, motion, priority }: { scene: Scene; current: boolean; motion: boolean; priority: number | null | undefined }) {
   const ref = useRef<HTMLElement>(null)
   const first = scene.id === 1
   const [nearby, setNear] = useState(first)
-  const near = prefetch && nearby
+  const near = priority === null ? nearby : priority === scene.id
   const [visible, setVisible] = useState(first)
   const chapter = chapters[scene.chapter - 1]
-  const chapterOpener = (scene.id - 1) % 4 === 0
+  const chapterOpener = chapterOpeners.has(scene.id)
   const counter = String(scene.id).padStart(2, '0')
   useEffect(() => {
     const node = ref.current!
@@ -21,7 +21,7 @@ export const SceneRenderer = memo(function SceneRenderer({ scene, current, motio
   }, [])
   return (
     <section ref={ref} className={'scene portrait-scene' + (first ? ' opening' : '') + (chapterOpener ? ' chapter-opening' : '')}
-      data-scene={scene.id} data-animated={motion && visible} id={'scene-' + counter} aria-label={'Scene ' + scene.id + ', ' + chapter.name}>
+      data-scene={scene.id} data-effect={scene.effect} data-animated={motion && visible} id={'scene-' + counter} aria-label={'Scene ' + scene.id + ', ' + scene.title + ', ' + chapter.name}>
       <PortraitScene scene={scene} current={current} near={near} animate={motion && visible} />
     </section>
   )

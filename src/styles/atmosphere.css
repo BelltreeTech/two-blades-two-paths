@@ -1,0 +1,82 @@
+/* The light belongs to the painting. Its layer ends at the edge of the art,
+   beneath the dark reading ground and the selectable words. */
+.cinematic-art, .shot-light, .shot-light-secondary, .weather-canvas,
+.memory-exposure, .memory-sky { position: absolute; display: block; inset: 0; pointer-events: none; }
+.weather-canvas, .memory-exposure, .memory-sky { width: 100%; height: 100%; }
+/* Keep the room and garden light over the freshly sampled wing and water,
+   just as it falls on the adjacent parts of the same painting. */
+:is([data-shot="workbench"], [data-shot="tea-garden"], [data-shot="pond-answer"])
+  :is(.shot-light, .shot-light-secondary) { z-index: 1; }
+/* These foreground painters supply all light on the registered artwork. */
+:is([data-shot="morning-form"], [data-shot="morning-speed"],
+    [data-shot="garden-challenge"], [data-shot="courtyard"],
+    [data-shot="tournament-speed"], [data-shot="tournament-form"],
+    [data-shot="face-to-face"], [data-shot="after-the-match"])
+  :is(.shot-light, .shot-light-secondary) { display: none; }
+.memory-exposure { object-fit: cover; object-position: 50% 46%; opacity: 0; }
+.portrait-stage[data-memory-practice] .memory-exposure[data-ready="true"] { opacity: 1; }
+/* The same crop of the opening mountain as the establishing shot. Its
+   fully painted frame covers the cut between the two different poses. */
+.memory-sky {
+  z-index: 1; opacity: 0; object-fit: cover; object-position: 64% 11%;
+  transform: scale(2.7); transform-origin: 64% 11%;
+}
+.memory-sky[data-ready="true"] {
+  opacity: var(--memory-dawn, 0);
+}
+.shot-light {
+  background: radial-gradient(ellipse at 7% 76%, #c5daff8a, transparent 52%);
+  opacity: calc(.5 * var(--light, 0));
+  transform: translateX(calc(4% * var(--cinematic-progress, 0)));
+}
+.shot-light-secondary {
+  background: radial-gradient(ellipse at 96% 17%, #ffe1a98c, transparent 60%);
+  opacity: calc(.31 * var(--light, 0));
+  transform: translateX(calc(-5% * var(--cinematic-progress, 0)));
+}
+[data-light="sun"] .shot-light {
+  background: linear-gradient(118deg, transparent 14%, #f6c46a29 26%, #ffe0b073 28%, transparent 33%, #ffcb8d35 37%, transparent 40%);
+  transform: translateX(calc(-12% + 20% * var(--cinematic-progress, 0)));
+}
+[data-light="lantern"] .shot-light { background: radial-gradient(ellipse at 20% 70%, #ffd2988f, transparent 45%); }
+[data-light="dusk"] .shot-light { background: radial-gradient(ellipse at 2% 70%, #c3b9f391, transparent 66%); }
+[data-light="dusk"] .shot-light-secondary { background: radial-gradient(ellipse at 82% 23%, #f4b48e77, transparent 54%); }
+[data-light="moon"] .shot-light-secondary { background: radial-gradient(ellipse at 92% 30%, #cfcaf075, transparent 59%); }
+[data-light="joined"] .shot-light { background: radial-gradient(ellipse at 6% 56%, #bfcbffa6, transparent 49%); transform: translateX(calc(22% * var(--cinematic-progress, 0))); }
+[data-light="joined"] .shot-light-secondary { background: radial-gradient(ellipse at 94% 40%, #ffd09baf, transparent 53%); transform: translateX(calc(-20% * var(--cinematic-progress, 0))); }
+/* The open river between the two figures catches the cooler sky. Higher up,
+   the sunrise reaches the far valley from the ridge. Both travel with the plate. */
+[data-shot="shared-morning"] .shot-light {
+  background: radial-gradient(ellipse 11% 9% at 50% 57%, #c1d9ff9c, transparent 100%);
+  transform: translate(0, calc(5% * var(--cinematic-progress, 0)));
+}
+[data-shot="shared-morning"] .shot-light-secondary {
+  background: radial-gradient(ellipse 21% 11% at 60% 25%, #ffdb9e8a, transparent 100%);
+  transform: translate(-1%, calc(8% * var(--cinematic-progress, 0)));
+}
+[data-shot="second-point"] .shot-light-secondary { opacity: calc(.35 * (1 - var(--cinematic-progress, 0))); }
+[data-shot="valley-descent"] .shot-light { background: linear-gradient(176deg, transparent 27%, #d4e2ea59 42%, transparent 56%); transform: translateY(calc(6% * var(--cinematic-progress, 0))); }
+[data-shot="one-of-a-kind"] .shot-light { background: linear-gradient(118deg, transparent 6%, #e4ccf259 20%, transparent 34%); }
+/* The fine rule catches the light as the signature remains fully readable. */
+[data-effect="signature"] .reading-beat:last-child em { position: relative; display: block; }
+[data-effect="signature"] .reading-beat:last-child em::after {
+  content: ''; display: block; width: 3.25rem; height: 1px; margin-top: .52em;
+  background: linear-gradient(90deg, #d8cbeb, #e2ba91, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .beat-text em[data-in-view] { animation: phrase-light 1.8s ease-out both; }
+  [data-effect="signature"] .reading-beat:last-child em[data-in-view]::after {
+    transform-origin: left; animation: signature-rule 2.1s ease-out both;
+  }
+}
+@keyframes phrase-light {
+  0%, 100% { text-shadow: 0 1px 4px #0e1223; }
+  45% { text-shadow: 0 1px 4px #0e1223, 0 0 .44em #decaec40; }
+}
+@keyframes signature-rule {
+  from { transform: scaleX(.12); opacity: .55; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+[data-shot="one-of-a-kind"] .cinematic-art {
+  mask-image: radial-gradient(ellipse 36% 24% at 60% 31%, transparent 61%, #000 100%);
+}

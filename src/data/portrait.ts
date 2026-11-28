@@ -1,46 +1,50 @@
-// Each move travels from one composed view to another inside the same portrait.
-// Values are fractions of the portrait height and scale, independent of screen DPI.
-export interface PortraitDirection {
-  focus: string
+import story from './story.json'
+
+// Camera travel is a percentage of the plate. A shot can hold its first pose
+// or settle early while its foreground light continues through the last beat.
+type Weather = 'opening' | 'tournament' | 'ending' | 'workshop' | 'garden' | 'challenge' | 'courtyard' | 'riverPractice' | 'sunPractice' | 'qualifyingCheers' | 'qualifyingBow' | 'finalGreeting' | 'afterMatch'
+type Light = 'dawn' | 'moon' | 'sun' | 'lantern' | 'dusk' | 'joined'
+
+interface Shot {
+  name: string
+  duration: number
   start: number
   end: number
-  rise: number
-  entry?: 'memory' | 'myth' | 'return'
-  nextBeat?: string
+  pan: [number, number]
+  weather: Weather
+  light: Light
+  steadyTravel?: boolean
+  hold?: number
+  settle?: number
+  memory?: number
+  pointAt?: number
 }
 
-export const portraitDirections: Record<number, PortraitDirection> = {
-  1:  { focus: '48% 65%', start: .966, end: 1, rise: -.013 },
-  2:  { focus: '50% 59%', start: .975, end: 1, rise: -.011 },
-  3:  { focus: '49% 33%', start: .982, end: 1, rise: -.013 },
-  4:  { focus: '46% 52%', start: .992, end: .976, rise: -.008 },
-  5:  { focus: '52% 38%', start: .975, end: 1, rise: -.01, entry: 'memory' },
-  6:  { focus: '54% 47%', start: .987, end: 1, rise: -.004, entry: 'memory' },
-  7:  { focus: '50% 47%', start: .986, end: 1, rise: -.006, entry: 'memory', nextBeat: 'Luna counted them slowly.' },
-  8:  { focus: '46% 48%', start: .96, end: 1, rise: -.007, entry: 'return', nextBeat: '“Some are hard' },
-  9:  { focus: '49% 45%', start: .971, end: .995, rise: -.008 },
-  10: { focus: '50% 49%', start: .989, end: 1, rise: -.006, entry: 'myth' },
-  11: { focus: '50% 42%', start: .964, end: .995, rise: -.024, nextBeat: '“In one version' },
-  12: { focus: '49% 41%', start: 1, end: .974, rise: .013, entry: 'return' },
-  13: { focus: '54% 45%', start: .985, end: 1, rise: -.01 },
-  14: { focus: '53% 40%', start: .968, end: .995, rise: -.012, entry: 'memory' },
-  15: { focus: '50% 45%', start: .984, end: 1, rise: -.006, entry: 'myth' },
-  16: { focus: '53% 64%', start: .983, end: 1, rise: .012 },
-  17: { focus: '51% 53%', start: .984, end: 1, rise: -.006, entry: 'return' },
-  18: { focus: '48% 62%', start: .972, end: 1, rise: .007 },
-  19: { focus: '57% 44%', start: .985, end: 1, rise: -.013 },
-  20: { focus: '50% 38%', start: 1, end: .971, rise: -.016 },
-}
+const shots: Shot[] = [
+  { name: 'valley-descent', duration: 5000, start: 1.16, end: 1, pan: [0, 3.6], weather: 'opening', light: 'dawn' },
+  { name: 'morning-form', duration: 4900, start: 1, end: 1.064, pan: [-1.45, -.3], weather: 'riverPractice', light: 'moon', hold: .055, settle: .94 },
+  { name: 'morning-speed', duration: 3150, start: 1.12, end: 1, pan: [3.75, 1.15], weather: 'sunPractice', light: 'sun', hold: .025, settle: .51 },
+  { name: 'workbench', duration: 4650, start: 1.01, end: 1.065, pan: [1.6, .75], weather: 'workshop', light: 'lantern' },
+  { name: 'tea-garden', duration: 4600, start: 1.055, end: 1, pan: [.75, -1.25], weather: 'garden', light: 'dawn' },
+  { name: 'one-of-a-kind', duration: 4700, start: 1, end: 1.035, pan: [0, -.35], weather: 'opening', light: 'moon', hold: .13, settle: .76 },
+  { name: 'pond-answer', duration: 4450, start: 1.09, end: 1, pan: [-3.65, .3], weather: 'garden', light: 'moon' },
+  // Finish the invitation looking toward Mine. The sun in the next
+  // painting opens on the same horizontal sightline above the courtyard.
+  { name: 'garden-challenge', duration: 3650, start: 1, end: 1.072, pan: [1.4, -1.5], weather: 'challenge', light: 'sun', hold: .04, settle: .78 },
+  { name: 'courtyard', duration: 4900, start: 1.14, end: 1, pan: [-5.4, 3.15], weather: 'courtyard', light: 'dawn', hold: .045, settle: .76 },
+  { name: 'tournament-speed', duration: 3400, start: 1, end: 1.105, pan: [-.95, -.7], weather: 'qualifyingCheers', light: 'sun', hold: .035, settle: .52 },
+  { name: 'tournament-form', duration: 4950, start: 1.105, end: 1, pan: [1.05, .85], weather: 'qualifyingBow', light: 'moon', steadyTravel: true, hold: .03, settle: .96 },
+  { name: 'face-to-face', duration: 4450, start: 1.032, end: 1, pan: [.15, -.24], weather: 'finalGreeting', light: 'joined', hold: .20, settle: .72 },
+  { name: 'first-point', duration: 2700, start: 1.01, end: 1.085, pan: [-2.1, -.5], weather: 'tournament', light: 'sun', settle: .49, pointAt: .23 },
+  { name: 'second-point', duration: 4300, start: 1, end: 1.055, pan: [.3, -.6], weather: 'tournament', light: 'dusk', hold: .15, pointAt: .095 },
+  { name: 'remembered-dawn', duration: 4700, start: 1.04, end: 1, pan: [0, .75], weather: 'tournament', light: 'moon', memory: 2, pointAt: .64 },
+  { name: 'two-to-two', duration: 4000, start: 1.035, end: 1, pan: [1, -.4], weather: 'tournament', light: 'joined', pointAt: .48 },
+  { name: 'third-point', duration: 4900, start: 1.015, end: 1.045, pan: [0, -.6], weather: 'tournament', light: 'dawn', hold: .25, settle: .78, pointAt: .42 },
+  { name: 'after-the-match', duration: 4800, start: 1, end: 1.082, pan: [-.35, -1.1], weather: 'afterMatch', light: 'dusk', hold: .12, settle: .94 },
+  { name: 'two-voices', duration: 4500, start: 1.035, end: 1.008, pan: [-.55, .4], weather: 'ending', light: 'joined' },
+  { name: 'shared-morning', duration: 5000, start: 1.32, end: 1, pan: [0, -2.4], weather: 'ending', light: 'dawn' },
+]
 
-// Reserve the composition's real height before the main image or its preview arrives.
-export function portraitDimensions(id: number): [number, number] {
-  if ([2, 9, 10, 11, 13, 15].includes(id)) return [941, 1672]
-  if (id === 4) return [1086, 1448]
-  if (id === 12) return [1051, 1496]
-  return [992, 1586]
-}
-
-export function portraitFile(id: number, preview = false) {
-  const directory = preview ? 'portrait/preview/' : 'portrait/'
-  return directory + String(id).padStart(2, '0') + '.webp'
-}
+export const portraitDirections = Object.fromEntries(story.scenes.map((scene, index) => [
+  scene.id, { ...shots[index], focus: scene.focus },
+])) as Record<number, Shot & {focus: string}>

@@ -88,7 +88,9 @@ export function playOnEntry(art: HTMLElement, { duration, focus, focusX, paint, 
 
   // Give a newly mounted optional cut or sprite a short head start. A failed
   // optional image can never hold the whole shot or the reader's scroll.
-  const pending = Array.from(art.querySelectorAll<HTMLImageElement>('.cinematic-art img, .leo-book img'))
+  // The dawn cut is used later in the memory shot. Its transfer must not
+  // hold a remembered practice painting that is already ready to open.
+  const pending = Array.from(art.querySelectorAll<HTMLImageElement>('.cinematic-art img:not(.memory-sky)'))
     .filter(image => image.currentSrc || image.getAttribute('src'))
   let assetsReady = pending.length === 0
   let disposed = false

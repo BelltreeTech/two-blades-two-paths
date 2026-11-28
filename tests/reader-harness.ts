@@ -3,25 +3,23 @@ import { mkdir } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-export interface PDFPage {
+export interface StoryPage {
   id: number;
   text: string;
-  width: number;
-  height: number;
+  beats: string[];
+  effect: string;
+  score: [number, number] | null;
 }
 
 const evidenceRoot = process.env.READER_QA_ARTIFACT_DIR ??
   (process.env.PLAYWRIGHT_PUBLIC_URL ? 'artifacts/public-webtoon-qa' : 'artifacts/webtoon-qa');
 export const screenshots = path.resolve(evidenceRoot, 'screenshots');
-export const deployPath = process.env.PLAYWRIGHT_PUBLIC_URL ? new URL(process.env.PLAYWRIGHT_PUBLIC_URL).pathname : process.env.VITE_BASE_PATH || '/one-sky-many-stories/';
-// Independent landmarks from the PDF. A word appearing on either side of a
-// boundary changes what the reader sees before making the discovery.
-export const secondBeat = new Map([
-  [7, 'Luna counted them slowly.'],
-  [8, '“Some are hard to see'],
-  [11, '“In one version of the story'],
-]);
-export const oracle: { title: string; scenes: PDFPage[] } = JSON.parse(readFileSync('tests/fixtures/pdf-oracle.json', 'utf8'));
+export const deployPath = process.env.PLAYWRIGHT_PUBLIC_URL ? new URL(process.env.PLAYWRIGHT_PUBLIC_URL).pathname : process.env.VITE_BASE_PATH || '/two-blades-two-paths/';
+// Snapshot of the supplied story, independent of the runtime content adapter.
+export const oracle: { title: string; subtitle: string; wordCount: number; chapters: { numeral: string; name: string }[]; scenes: StoryPage[] } =
+  JSON.parse(readFileSync('tests/fixtures/story-oracle.json', 'utf8'));
+export const secondBeat = new Map(oracle.scenes
+  .filter(scene => scene.beats.length === 2).map(scene => [scene.id, scene.beats[1]] as const));
 const expectedImageErrors = new WeakMap<Page, Set<string>>();
 
 export function expectImageFailures(page: Page, urls: string[]) {
@@ -57,7 +55,7 @@ export const test = base.extend({
 export async function openBook(page: Page) {
   await page.goto('./');
   await expect(page).toHaveURL(url => url.pathname === deployPath);
-  await expect(page).toHaveTitle(/One Sky, Many Stories/i);
+  await expect(page).toHaveTitle('Two Blades, Two Paths — Beyond Number One');
   await expect(page.locator('vite-error-overlay')).toHaveCount(0);
   await expect(page.locator('[data-scene]')).toHaveCount(20);
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /viewport-fit=cover/);

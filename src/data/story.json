@@ -1,185 +1,550 @@
 {
-  "title": "One Sky, Many Stories",
+  "title": "Two Blades, Two Paths",
+  "subtitle": "Beyond Number One",
+  "chapters": [
+    {
+      "numeral": "I",
+      "name": "Two Different Paths"
+    },
+    {
+      "numeral": "II",
+      "name": "Number One or One of a Kind?"
+    },
+    {
+      "numeral": "III",
+      "name": "The Tournament"
+    },
+    {
+      "numeral": "IV",
+      "name": "Water and Fire"
+    },
+    {
+      "numeral": "V",
+      "name": "Beyond Number One"
+    }
+  ],
   "scenes": [
     {
       "id": 1,
-      "text": "Luna climbed a little hill with a lantern in her hand. Two travelers were sitting among the flowers. “Hello! Are you watching the stars, too?” she asked.",
-      "width": 1672,
-      "height": 940,
+      "chapter": 1,
+      "title": "The Mountain and the Valley",
+      "text": "Between a quiet valley and a high mountain stood an old sword school. Two young sword fighters, Sako and Mine, trained there every day. They were good friends, but their dreams were different.",
+      "alt": "Beneath cherry blossoms, Sako and Mine walk up a stone path to the wooden school. The rising sun lights the mountains beyond the river.",
       "image": "art/01.webp",
-      "alt": "Luna carries her lantern up a flower-covered hill toward Leo and Noah, who are sitting under the stars.",
-      "chapter": 1
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/01.webp",
+        "preview": "portrait/preview/01.webp",
+        "width": 941,
+        "height": 1672,
+        "previewWidth": 360,
+        "previewHeight": 640
+      },
+      "beats": [
+        "Between a quiet valley and a high mountain stood an old sword school. Two young sword fighters, Sako and Mine, trained there every day. They were good friends, but their dreams were different."
+      ],
+      "focus": "49% 51%",
+      "effect": "establish",
+      "animation": "Slow descent from the mountain ridge into the misty valley; reveal the two friends near the dojo.",
+      "score": null
     },
     {
       "id": 2,
-      "text": "“Yes! Come and sit with us,” said Leo. Noah moved a little to make room. The three friends looked up at the sky. A small group of stars caught Luna’s eye.",
-      "width": 1672,
-      "height": 940,
+      "chapter": 1,
+      "title": "Sako’s Morning",
+      "text": "Every morning, Sako practiced the same forms. She moved slowly and carefully, like water flowing through a valley. “I want to be better than I was yesterday,” she said.",
+      "alt": "Sako holds a wooden practice sword in the sunlit dojo. Her long lavender sleeves frame her hands, and the river is visible through the open wall.",
       "image": "art/02.webp",
-      "alt": "Leo offers Luna a seat in the grass. Beside him, Noah shifts over as Luna looks up.",
-      "chapter": 1
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/02.webp",
+        "preview": "portrait/preview/02.webp",
+        "width": 941,
+        "height": 1672,
+        "previewWidth": 360,
+        "previewHeight": 640
+      },
+      "beats": [
+        "Every morning, Sako practiced the same forms. She moved slowly and carefully, like water flowing through a valley. “I want to be better than I was yesterday,” she said."
+      ],
+      "focus": "43% 42%",
+      "effect": "water",
+      "animation": "Subtle blue water-like ribbon follows the rhythm of the practice, then settles; drifting petals and fabric movement.",
+      "score": null
     },
     {
       "id": 3,
-      "text": "“What are those stars called?” Luna asked. “They’re called the Seven Sisters,” Leo replied. Noah smiled. “That’s interesting. In New Zealand, I learned a different name for them.”",
-      "width": 1671,
-      "height": 940,
+      "chapter": 1,
+      "title": "Mine’s Morning",
+      "text": "Mine trained with many different opponents. He was faster and stronger than most of the other students. “I want to be better than everyone else. I want to be the best!” he said.",
+      "alt": "Mine walks beside another student with their wooden practice swords lowered. He looks up at his companion and gestures with his free hand.",
       "image": "art/03.webp",
-      "alt": "Seen from behind, Luna points at a small blue-white star cluster while Leo opens his hand toward it.",
-      "chapter": 1
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/03.webp",
+        "preview": "portrait/preview/03.webp",
+        "width": 941,
+        "height": 1672,
+        "previewWidth": 360,
+        "previewHeight": 640
+      },
+      "beats": [
+        "Mine trained with many different opponents. He was faster and stronger than most of the other students. “I want to be better than everyone else. I want to be the best!” he said."
+      ],
+      "focus": "44% 24%",
+      "effect": "fire",
+      "animation": "Brief energetic camera move with warm sun streaks, dust and controlled motion accents.",
+      "score": null
     },
     {
       "id": 4,
-      "text": "“Where did you learn that name?” asked Luna. “In Greece,” said Leo. “But what about you?” Luna remembered the nights she spent with her grandmother in Japan.",
-      "width": 1672,
-      "height": 940,
+      "chapter": 1,
+      "title": "Two Ways to Learn",
+      "text": "Sako made small wooden machines to study movement. Mine designed new ways to win matches. Both worked hard, but they looked at the same problems in different ways.",
+      "alt": "Sako examines a tiny mechanical bird while Mine works on a wooden model. Drawings, gears and lanterns cover their workbench.",
       "image": "art/04.webp",
-      "alt": "Leo holds his blue book and speaks to Luna. An image of her grandmother on a lamplit porch appears in the sky.",
-      "chapter": 1
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/04.webp",
+        "preview": "portrait/preview/04.webp",
+        "width": 941,
+        "height": 1672,
+        "previewWidth": 360,
+        "previewHeight": 640
+      },
+      "beats": [
+        "Sako made small wooden machines to study movement. Mine designed new ways to win matches. Both worked hard, but they looked at the same problems in different ways."
+      ],
+      "focus": "53% 48%",
+      "effect": "workshop",
+      "animation": "Gear rotation and a bird wing moving gently, if separated layers are available; golden workshop light.",
+      "score": null
     },
     {
       "id": 5,
-      "text": "“In Japan, this group of stars is called Subaru,” Luna explained. “The name is said to come from an old word about things coming together, just like these little stars.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 2,
+      "title": "Tea in the Garden",
+      "text": "One afternoon, they sat in the garden and drank tea. “Why do you practice the same forms every day?” Mine asked. “Isn’t there a faster way to get better?”",
+      "alt": "Sako and Mine sit on the veranda holding teacups. Mine gestures with an open hand, with a garden pond and arched bridge behind them.",
       "image": "art/05.webp",
-      "alt": "On a wooden veranda, a young Luna points above the snowy valley while her grandmother sits beside her.",
-      "chapter": 2
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/05.webp",
+        "preview": "portrait/preview/05.webp",
+        "width": 941,
+        "height": 1672,
+        "previewWidth": 360,
+        "previewHeight": 640
+      },
+      "beats": [
+        "One afternoon, they sat in the garden and drank tea. “Why do you practice the same forms every day?” Mine asked. “Isn’t there a faster way to get better?”"
+      ],
+      "focus": "52% 46%",
+      "effect": "tea",
+      "animation": "Soft steam, pond reflections, falling petals; calm transition into their conversation.",
+      "score": null
     },
     {
       "id": 6,
-      "text": "“When did people start using that name?” asked Noah. “A very long time ago! Subaru is mentioned in a Japanese book called The Pillow Book. It was written by Sei Shōnagon.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 2,
+      "title": "One of a Kind",
+      "text": "“Don’t you want to be the strongest swordswoman in the world?” Mine asked. Sako smiled. “Not really. I want to be one of a kind, not number one.”",
+      "alt": "Sako smiles, looking up to one side. Pink blossoms and a lavender ribbon sit in her dark hair, and golden light touches her cheek.",
       "image": "art/06.webp",
-      "alt": "A court writer in layered robes holds a brush over paper by lamplight, with a winter sky beyond the open window.",
-      "chapter": 2
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/06.webp",
+        "preview": "portrait/preview/06.webp",
+        "width": 941,
+        "height": 1672,
+        "previewWidth": 360,
+        "previewHeight": 640
+      },
+      "beats": [
+        "“Don’t you want to be the strongest swordswoman in the world?” Mine asked. Sako smiled. ",
+        "“Not really. I want to be one of a kind, not number one.”"
+      ],
+      "focus": "60% 31%",
+      "effect": "signature",
+      "animation": "Hold on Sako’s smile. Reveal the exact signature sentence in a restrained, elegant light sweep; keep text visible.",
+      "score": null
     },
     {
       "id": 7,
-      "text": "Luna remembered sitting beside her grandmother on a cold night. “How many stars can you see?” her grandmother asked. Luna counted them slowly. “One, two, three… I can see six!”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 2,
+      "title": "What Matters Most",
+      "text": "“What’s more important than winning?” Mine asked. “Finding my own way,” Sako replied. “I don’t need to be better than everyone else. I want to become the best version of myself.”",
+      "alt": "Sako lifts one hand as Mine listens with his chin resting on his hand. Two teacups sit between them beside the garden pond.",
       "image": "art/07.webp",
-      "alt": "Luna counts on her fingers as her grandmother smiles, with a small group of bright stars above the porch.",
-      "chapter": 2
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/07.webp",
+        "preview": "portrait/preview/07.webp",
+        "width": 941,
+        "height": 1672,
+        "previewWidth": 360,
+        "previewHeight": 640
+      },
+      "beats": [
+        "“What’s more important than winning?” Mine asked. “Finding my own way,” Sako replied. “I don’t need to be better than everyone else. I want to become the best version of myself.”"
+      ],
+      "focus": "46% 46%",
+      "effect": "water",
+      "animation": "Small ripple spreads across pond; focus gently shifts from Mine to Sako without cropping faces.",
+      "score": null
     },
     {
       "id": 8,
-      "text": "“There are many more stars in that group,” Luna told her friends. “Some are hard to see with our eyes, but more can be seen through a telescope.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 2,
+      "title": "The Challenge",
+      "text": "Mine finished his tea and stood up. “I’m faster than you. Let’s see which of us is stronger!” Sako laughed. “All right! Let’s meet at the tournament.”",
+      "alt": "Sako laughs from her seat on the veranda. Standing beside her with his sword sheathed, Mine extends one hand toward hers.",
       "image": "art/08.webp",
-      "alt": "Leo looks through a brass telescope as Noah steadies it. A round inset shows many more stars.",
-      "chapter": 2
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/08.webp",
+        "preview": "portrait/preview/08.webp",
+        "width": 941,
+        "height": 1672,
+        "previewWidth": 360,
+        "previewHeight": 640
+      },
+      "beats": [
+        "Mine finished his tea and stood up. “I’m faster than you. Let’s see which of us is stronger!” Sako laughed. “All right! Let’s meet at the tournament.”"
+      ],
+      "focus": "53% 45%",
+      "effect": "challenge",
+      "animation": "Warm sun flare, then a decisive transition toward the tournament.",
+      "score": null
     },
     {
       "id": 9,
-      "text": "Leo opened his book. “In an old Greek myth, the stars are known as the Seven Sisters. They were the daughters of Atlas and Pleione. Would you like to hear their story?”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 3,
+      "title": "The Big Day",
+      "text": "The day of the tournament finally arrived. Students came from many different schools. Everyone wanted to win. The rules were simple: wooden swords, and three points to win a match.",
+      "alt": "Sako and Mine follow a stone path toward the tournament courtyard. Students gather around a wooden platform lined with red and purple banners.",
       "image": "art/09.webp",
-      "alt": "Leo opens his blue book by lantern light. Seven figures in flowing robes appear in a vision above the three friends.",
-      "chapter": 3
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/09.webp",
+        "preview": "portrait/preview/09.webp",
+        "width": 941,
+        "height": 1672,
+        "previewWidth": 360,
+        "previewHeight": 640
+      },
+      "beats": [
+        "The day of the tournament finally arrived. Students came from many different schools. Everyone wanted to win. The rules were simple: wooden swords, and three points to win a match."
+      ],
+      "focus": "49% 48%",
+      "effect": "arena",
+      "animation": "Wide establishing shot, banners and leaves in a breeze; settle before the rules appear.",
+      "score": null
     },
     {
       "id": 10,
-      "text": "“Long ago, seven sisters lived together,” Leo began. “One day, they were chased by a hunter named Orion. They ran as fast as they could, but they couldn’t get away.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 3,
+      "title": "The Fastest Fighter",
+      "text": "Mine won his first match easily. Then he won another. “He’s the fastest fighter in the tournament!” someone shouted. Mine smiled. His dream of becoming number one was getting closer.",
+      "alt": "Mine raises his fist beside Sako. A judge lifts an open fan while a student in white bows in front of the spectators.",
       "image": "art/10.webp",
-      "alt": "Seven sisters run past an olive tree over a rocky hillside, their long dresses trailing in the evening light.",
-      "chapter": 3
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/10.webp",
+        "preview": "portrait/preview/10.webp",
+        "width": 941,
+        "height": 1672,
+        "previewWidth": 360,
+        "previewHeight": 640
+      },
+      "beats": [
+        "Mine won his first match easily. Then he won another. “He’s the fastest fighter in the tournament!” someone shouted. Mine smiled. His dream of becoming number one was getting closer."
+      ],
+      "focus": "51% 48%",
+      "effect": "fire",
+      "animation": "Fast but readable warm streaks; referee gesture and audience movement implied by controlled overlays.",
+      "score": null
     },
     {
       "id": 11,
-      "text": "“Oh no! How did they become stars?” Luna asked. “In one version of the story, they were placed in the sky by Zeus, who wanted to keep them safe,” said Leo.",
-      "width": 1672,
-      "height": 940,
+      "chapter": 3,
+      "title": "The Quiet Fighter",
+      "text": "Sako’s matches took longer. Some opponents were stronger than she was, but she stayed calm. Her movements were careful and precise. One by one, she won her matches.",
+      "alt": "Sako and another student bow to each other with their wooden swords lowered. A judge stands between them and Mine watches from the side.",
       "image": "art/11.webp",
-      "alt": "Seven women drift upward in pale streams of starlight, with the mountains far below.",
-      "chapter": 3
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/11.webp",
+        "preview": "portrait/preview/11.webp",
+        "width": 1024,
+        "height": 1536,
+        "previewWidth": 360,
+        "previewHeight": 540
+      },
+      "beats": [
+        "Sako’s matches took longer. Some opponents were stronger than she was, but she stayed calm. Her movements were careful and precise. One by one, she won her matches."
+      ],
+      "focus": "43% 36%",
+      "effect": "water",
+      "animation": "Slow, even camera movement and a cool water motif; contrast with the preceding scene’s pace.",
+      "score": null
     },
     {
       "id": 12,
-      "text": "“And now, the sisters shine together,” Leo said, closing his book. Luna looked at the little stars again. “I like that story. I’m glad the sisters are safe.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 3,
+      "title": "The Final Match",
+      "text": "At last, only two fighters remained. Sako and Mine stood in the middle of the arena. “Are you ready?” Mine asked. Sako smiled. “Of course. Let’s do our best.”",
+      "alt": "Sako and Mine face each other with their wooden swords crossed. The judge stands behind them beneath a sky streaked with gold.",
       "image": "art/12.webp",
-      "alt": "Leo rests his hand on his closed book as Luna looks up toward the star cluster and Noah listens.",
-      "chapter": 3
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/12.webp",
+        "preview": "portrait/preview/12.webp",
+        "width": 1024,
+        "height": 1536,
+        "previewWidth": 360,
+        "previewHeight": 540
+      },
+      "beats": [
+        "At last, only two fighters remained. Sako and Mine stood in the middle of the arena. ",
+        "“Are you ready?” Mine asked. Sako smiled. “Of course. Let’s do our best.”"
+      ],
+      "focus": "51% 38%",
+      "effect": "duel",
+      "animation": "Quiet two-shot with cool and warm light; pause before the match begins.",
+      "score": null
     },
     {
       "id": 13,
-      "text": "“Where I grew up, many people call this group Matariki,” said Noah. “For many Māori communities, these stars mark the beginning of the Māori New Year.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 4,
+      "title": "Faster Than the Wind",
+      "text": "The match began. Mine moved faster than the wind. Before Sako could react, he scored the first point. “See?” Mine said. “Speed is more important than form!”",
+      "alt": "The judge points toward Mine, who lifts a fist beside his chest. Sako looks across the courtyard with one hand near her face.",
       "image": "art/13.webp",
-      "alt": "Noah speaks with his star journal in one hand. A dawn-lit lake and mountains appear beyond him.",
-      "chapter": 4
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/13.webp",
+        "preview": "portrait/preview/13.webp",
+        "width": 1024,
+        "height": 1536,
+        "previewWidth": 360,
+        "previewHeight": 540
+      },
+      "beats": [
+        "The match began. Mine moved faster than the wind. Before Sako could react, he scored the first point. “See?” Mine said. “Speed is more important than form!”"
+      ],
+      "focus": "66% 37%",
+      "effect": "duel",
+      "animation": "A single warm arc and short camera movement followed by stillness; HTML score Sako 0, Mine 1.",
+      "score": [
+        0,
+        1
+      ]
     },
     {
       "id": 14,
-      "text": "“When is Matariki celebrated?” asked Luna. “In the middle of winter,” Noah replied. “The stars appear again in the sky just before sunrise. Some communities mark the new year with other stars.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 4,
+      "title": "A Difficult Match",
+      "text": "Mine scored again. Two points to zero. Sako took a deep breath. “I’m not as fast as you,” she said. “But the match isn’t over yet.”",
+      "alt": "Sako looks up with one hand at her waist and her wooden sword lowered. Mine and the judge wait across the sunlit courtyard.",
       "image": "art/14.webp",
-      "alt": "Noah kneels beside a winter lake, pointing toward the small star cluster over the brightening horizon.",
-      "chapter": 4
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/14.webp",
+        "preview": "portrait/preview/14.webp",
+        "width": 1024,
+        "height": 1536,
+        "previewWidth": 360,
+        "previewHeight": 540
+      },
+      "beats": [
+        "Mine scored again. Two points to zero. Sako took a deep breath. ",
+        "“I’m not as fast as you,” she said. “But the match isn’t over yet.”"
+      ],
+      "focus": "31% 35%",
+      "effect": "breath",
+      "animation": "Warm momentum fades, quiet close-up of Sako; breathing light and a brief pause; HTML score 0–2.",
+      "score": [
+        0,
+        2
+      ]
     },
     {
       "id": 15,
-      "text": "“Is there a story about these stars, too?” asked Leo. “Yes. In one Māori story, Matariki is a mother surrounded by six daughters. Each daughter has a special gift.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 4,
+      "title": "The Power of Practice",
+      "text": "Sako remembered all those quiet mornings. The more she practiced, the more natural her movements became. She stopped worrying about the score and trusted what she had learned. One point for Sako.",
+      "alt": "Sako stands still with her eyes closed and her wooden sword lowered. Mine turns toward her, with the river and mountains behind them.",
       "image": "art/15.webp",
-      "alt": "A luminous mother stretches out her arms above the mountains, with three daughters on each side.",
-      "chapter": 4
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/15.webp",
+        "preview": "portrait/preview/15.webp",
+        "width": 1024,
+        "height": 1536,
+        "previewWidth": 360,
+        "previewHeight": 540
+      },
+      "beats": [
+        "Sako remembered all those quiet mornings. ",
+        "The more she practiced, the more natural her movements became. She stopped worrying about the score and trusted what she had learned. One point for Sako."
+      ],
+      "focus": "32% 27%",
+      "effect": "memory",
+      "animation": "Crossfade a morning-training memory into the present; cool ripple resolves; score 1–2.",
+      "score": [
+        1,
+        2
+      ]
     },
     {
       "id": 16,
-      "text": "“How do they use their gifts?” Luna asked. “They visit their great-grandmother, Papatūānuku, the Earth,” said Noah. “They help care for the plants and the natural world as a new year approaches.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 4,
+      "title": "A Different Kind of Strength",
+      "text": "Mine tried harder, but Sako remained calm. She was no longer trying to move faster than him. She was moving in her own way. Soon, the score was two to two.",
+      "alt": "Sako and Mine face each other on the wooden floor, their practice swords raised. Blue and gold ribbons of light curve between them.",
       "image": "art/16.webp",
-      "alt": "Six luminous daughters reach toward fern shoots, a tree and a river as their mother watches over the valley.",
-      "chapter": 4
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/16.webp",
+        "preview": "portrait/preview/16.webp",
+        "width": 1024,
+        "height": 1536,
+        "previewWidth": 360,
+        "previewHeight": 540
+      },
+      "beats": [
+        "Mine tried harder, but Sako remained calm. She was no longer trying to move faster than him. She was moving in her own way. Soon, the score was two to two."
+      ],
+      "focus": "50% 35%",
+      "effect": "balance",
+      "animation": "Two opposing visual rhythms become balanced; controlled water and warm sparks; score 2–2.",
+      "score": [
+        2,
+        2
+      ]
     },
     {
       "id": 17,
-      "text": "“How is the new year celebrated?” asked Leo. “Families and friends come together,” Noah explained. “People who have died are remembered. Food is shared, and people talk about their hopes for the future.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 5,
+      "title": "The Blade of Form",
+      "text": "For a moment, the arena became silent. Sako moved with the calmness of water. Everything she had learned came together. “Three points! Sako wins!” She lowered her sword and smiled.",
+      "alt": "The judge raises an open hand toward Sako. She and Mine stand on either side of him with their wooden swords lowered and petals at their feet.",
       "image": "art/17.webp",
-      "alt": "Family members pass a bowl of food around a table. A photograph sits on the mantel, and snow lies outside.",
-      "chapter": 5
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/17.webp",
+        "preview": "portrait/preview/17.webp",
+        "width": 1024,
+        "height": 1536,
+        "previewWidth": 360,
+        "previewHeight": 540
+      },
+      "beats": [
+        "For a moment, the arena became silent. Sako moved with the calmness of water. Everything she had learned came together. ",
+        "“Three points! Sako wins!” She lowered her sword and smiled."
+      ],
+      "focus": "35% 38%",
+      "effect": "victory",
+      "animation": "Signature climax: brief stillness, a silver-blue light arc that resolves into a few petals, then warm daylight; score 3–2 and readable victory line.",
+      "score": [
+        3,
+        2
+      ]
     },
     {
       "id": 18,
-      "text": "Luna opened her notebook. “Subaru, the Seven Sisters, and Matariki,” she said. “Three different names for the same group of stars.” Leo smiled. “And so many stories to discover!”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 5,
+      "title": "Why Did I Lose?",
+      "text": "Mine looked down at his wooden sword. “I was faster than you. I was stronger than you. So why did I lose?” Sako sat down beside him.",
+      "alt": "Mine sits on a wooden step, looking down at the practice sword in his hands. Beside him, Sako leans toward him with a small smile.",
       "image": "art/18.webp",
-      "alt": "Luna holds a pencil over her open notebook. Leo and Noah lean in to see three small drawings of the stars.",
-      "chapter": 5
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/18.webp",
+        "preview": "portrait/preview/18.webp",
+        "width": 1024,
+        "height": 1536,
+        "previewWidth": 360,
+        "previewHeight": 540
+      },
+      "beats": [
+        "Mine looked down at his wooden sword. “I was faster than you. I was stronger than you. So why did I lose?” Sako sat down beside him."
+      ],
+      "focus": "61% 31%",
+      "effect": "quiet",
+      "animation": "Camera gently pulls closer, tournament energy fades into dusk and quiet light.",
+      "score": null
     },
     {
       "id": 19,
-      "text": "“Where will you go next?” Noah asked. “I’ll travel to another town,” said Luna. “I want to hear more stories.” Leo nodded. “And I’ll tell people about the stories we heard tonight.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 5,
+      "title": "Freedom Through Form",
+      "text": "“The more I understand my form, the freer I become,” Sako explained. “Winning is important, but it isn’t everything.” Mine thought for a moment. “Will you teach me?” Sako smiled. “Of course!”",
+      "alt": "Sako opens her hands as she speaks. Mine turns toward her with one finger raised; two wooden swords rest on the veranda in front of them.",
       "image": "art/19.webp",
-      "alt": "Luna points down the winding path toward the lights of a town. Leo and Noah stand beside her with their books.",
-      "chapter": 5
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/19.webp",
+        "preview": "portrait/preview/19.webp",
+        "width": 1024,
+        "height": 1536,
+        "previewWidth": 360,
+        "previewHeight": 540
+      },
+      "beats": [
+        "“The more I understand my form, the freer I become,” Sako explained. ",
+        "“Winning is important, but it isn’t everything.” Mine thought for a moment. “Will you teach me?” Sako smiled. “Of course!”"
+      ],
+      "focus": "52% 37%",
+      "effect": "reconcile",
+      "animation": "Warm and cool light slowly converge; reveal the proportional comparison as a complete readable phrase.",
+      "score": null
     },
     {
       "id": 20,
-      "text": "Before they left, the three friends looked up one last time. “We come from different places,” said Luna, “and we tell different stories. But we all look up at the same sky.”",
-      "width": 1672,
-      "height": 940,
+      "chapter": 5,
+      "title": "Two Blades, Two Paths",
+      "text": "The next morning, they began training together. Sako shared her forms, and Mine shared his new ideas. They didn’t have to become the same. They learned from each other. And together, they became stronger.",
+      "alt": "Seen from behind, Sako and Mine turn toward each other with their wooden swords lowered. A river winds from their terrace toward a sunlit mountain.",
       "image": "art/20.webp",
-      "alt": "Seen from behind, Luna, Leo and Noah sit shoulder to shoulder beside one lantern beneath a vast starry sky.",
-      "chapter": 5
+      "width": 1672,
+      "height": 941,
+      "portrait": {
+        "image": "portrait/20.webp",
+        "preview": "portrait/preview/20.webp",
+        "width": 1086,
+        "height": 1448,
+        "previewWidth": 360,
+        "previewHeight": 480
+      },
+      "beats": [
+        "The next morning, they began training together. Sako shared her forms, and Mine shared his new ideas. They didn’t have to become the same. ",
+        "They learned from each other. And together, they became stronger."
+      ],
+      "focus": "50% 57%",
+      "effect": "ending",
+      "animation": "Cinematic pullback from the two friends to the valley and mountain; last line rests on calm sky, no auto-advance.",
+      "score": null
     }
   ]
 }

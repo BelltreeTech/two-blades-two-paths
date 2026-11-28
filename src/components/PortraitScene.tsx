@@ -1,21 +1,12 @@
+import { releaseArtwork } from '../engine/artworkCache'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { asset, chapters, type Scene } from '../data/edition'
+import story from '../data/story.json'
+import { ScenePage } from './ScenePage'
+import { asset, type Scene } from '../data/edition'
 import { ParticleEngine } from '../engine/ParticleEngine'
-import { attachPortraitTimeline, attachTelescopeAperture } from '../engine/portraitTimeline'
-import { CinematicShot, SceneWeather, warmEstablishingShot } from './CinematicShot'
-import { SkyPassage } from './SkyPassage'
-import { MythMotion } from './MythMotion'
-import { MatarikiMotion } from './MatarikiMotion'
-import { HillsideMotion, OpeningMeteor } from './HillsideMotion'
-import { IllustrationMotion } from './IllustrationMotion'
-import { portraitBeats } from '../engine/typographyReveal'
-import { portraitDimensions, portraitDirections, portraitFile } from '../data/portrait'
-
-const portraitDescriptions: Partial<Record<number, string>> = {
-  8: 'Luna points to the stars. Leo brings his eye to the brass telescope as Noah steadies the tripod.',
-  11: 'Seven sisters rise above the mountains with their dresses trailing below them. A bearded face takes shape in the clouds.',
-  19: 'Luna points down a winding path toward a distant town. Leo and Noah stand beside her among the flowers.',
-}
+import { attachPortraitTimeline } from '../engine/portraitTimeline'
+import { observeEmphasis } from '../engine/typographyReveal'
+import { portraitDirections } from '../data/portrait'
 
 // Retry only a failed image, at a meaningful opportunity. An attempt-specific
 // URL avoids reusing an undecodable response held in the browser image cache.
@@ -58,7 +49,7 @@ function DecodedExposure({ file, className, near, alt = '' }: {
   const image = useRef<HTMLImageElement>(null)
   const { attempt, failed, markFailed } = useImageRecovery(near)
   const [decodedAt, setDecodedAt] = useState(-1)
-  const url = imageURL('portrait/' + file + '.webp', attempt)
+  const url = imageURL(file, attempt)
   useEffect(() => {
     if (!near || failed) { setDecodedAt(-1); return }
     const element = image.current!
@@ -73,86 +64,81 @@ function DecodedExposure({ file, className, near, alt = '' }: {
     alt={alt} aria-hidden={alt ? undefined : true} src={near && !failed ? url : undefined} decoding="async" />
 }
 
+// A quick transfer needs only the original. If the reader is still looking
+// at an unloaded page, paint its own soft atmosphere and then its preview
+// underneath. The original stays in flight and owns the sole accessible img.
+function useWaitingArtwork(pending: boolean, sceneId: number) {
+  const [painted] = useState(() => {
+    const image = document.querySelector<HTMLImageElement>('[data-scene="' + sceneId + '"] img[data-static-src]')
+    return Boolean(image?.complete && image.naturalWidth)
+  })
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    if (!pending) { setSlow(false); return }
+    const timer = window.setTimeout(() => setSlow(true), 320)
+    return () => clearTimeout(timer)
+  }, [pending])
+  return pending && (painted || slow)
+}
+
 export function PortraitScene({ scene, near, animate, current }: { scene: Scene; near: boolean; animate: boolean; current: boolean }) {
   const [loadedSource, setLoadedSource] = useState('')
   useEffect(() => { if (!near) setLoadedSource('') }, [near])
   const [unavailableAt, setUnavailableAt] = useState(-1)
   const { attempt, failed: fallback, markFailed } = useImageRecovery(near, unavailableAt)
-  const [width, height] = portraitDimensions(scene.id)
-  const direction = portraitDirections[scene.id]
-  const filename = portraitFile(scene.id, fallback)
+  const { width, height, image, preview } = scene.portrait
+  const shot = portraitDirections[scene.id]
   const bothFailed = fallback && unavailableAt === attempt
-  const src = imageURL(filename, fallback && unavailableAt < 0 ? 0 : attempt)
+  const src = imageURL(fallback ? preview : image, fallback && unavailableAt < 0 ? 0 : attempt)
+  const waiting = useWaitingArtwork(near && current && !bothFailed && loadedSource !== src, scene.id)
+  const previewURL = asset(preview)
+  const atmosphereURL = asset('atmosphere/' + String(scene.id).padStart(2, '0') + '.webp')
   const stage = useRef<HTMLSpanElement>(null)
-  const lens = useRef<HTMLSpanElement>(null)
-  const motionActive = animate && near
-  const animateFullArt = motionActive && !fallback && loadedSource === src
-  useEffect(() => {
-    if (near && !document.hidden && !animate && !fallback && loadedSource === src) warmEstablishingShot(scene.id)
-  }, [near, animate, fallback, loadedSource, src, scene.id])
-  useLayoutEffect(() => {
-    if (motionActive && lens.current) return attachTelescopeAperture(lens.current)
-  }, [motionActive])
+  const animateFullArt = animate && near && !fallback && loadedSource === src
   useLayoutEffect(() => {
     if (!animateFullArt) return
-    const section = stage.current!.closest<HTMLElement>('[data-scene]')!
-    return attachPortraitTimeline(section, scene.id)
-  }, [animateFullArt, scene.id])
-  const chapter = chapters[scene.chapter - 1]
-  const opener = (scene.id - 1) % 4 === 0
-  const first = scene.id === 1
-  const asksBeforeArt = scene.id === 7 || scene.id === 11
-  const alt = portraitDescriptions[scene.id] ?? scene.alt
-  const art = <span ref={stage} className="portrait-stage" style={{
-    '--portrait-ratio': width / height, '--focus': direction.focus,
-  } as CSSProperties}>
+    const image = stage.current?.querySelector<HTMLImageElement>('.scene-image')
+    if (image) return () => releaseArtwork(image)
+  }, [animateFullArt, src])
+  useLayoutEffect(() => {
+    if (!animateFullArt || !stage.current) return
+    return attachPortraitTimeline(stage.current.closest<HTMLElement>('[data-scene]')!, scene.id)
+  }, [animateFullArt, scene.id, current])
+  useEffect(() => {
+    if (animate && stage.current) return observeEmphasis(stage.current.closest<HTMLElement>('[data-scene]')!)
+  }, [animate])
+  const memory = shot.memory ? story.scenes.find(item => item.id === shot.memory) : undefined
+  const art = <span ref={stage} className="portrait-stage" data-shot={shot.name} data-light={shot.light}
+    style={{ '--portrait-ratio': width / height, '--focus': shot.focus } as CSSProperties}>
     <span className="portrait-camera camera">
       <span className="portrait-sheet">
-        <img className="scene-image" src={near && !bothFailed ? src : undefined} width={width} height={height} alt={alt}
-          data-fallback={fallback} decoding="async" fetchPriority={first ? 'high' : 'auto'}
+        {waiting && <span className="waiting-artwork" aria-hidden="true" style={{
+          backgroundImage: fallback ? 'url("' + atmosphereURL + '")' :
+            'url("' + previewURL + '"), url("' + atmosphereURL + '")',
+        }} />}
+        <img className="scene-image" src={near && !bothFailed ? src : undefined} width={width} height={height} alt={scene.alt}
+          data-fallback={fallback} decoding="async" fetchPriority={current ? 'high' : 'low'}
           onLoad={event => { if (event.currentTarget.naturalWidth) setLoadedSource(src) }}
           onError={() => {
             if (!near) return
             if (fallback) setUnavailableAt(attempt)
             else markFailed()
           }} />
-        {animateFullArt && <IllustrationMotion id={scene.id} source={src} />}
-        {scene.id === 4 && !fallback && <DecodedExposure file="before-memory" className="registered-exposure memory-sky" near={near} />}
-        {scene.id === 10 && !fallback && <DecodedExposure file="ridge" className="registered-exposure ridge-bridge" near={near} />}
-        {scene.id === 11 && <span className="afterglow" data-wind="still" hidden={!near || fallback}
-          style={{ '--plate': near && !fallback ? 'url(' + src + ')' : undefined } as CSSProperties} aria-hidden="true">
-          <i className="drifting-cloud" /><i className="sleeve-tip" /><i className="hair-tip" />
-        </span>}
         {animateFullArt && <span className="cinematic-art" aria-hidden="true">
-          {scene.id <= 8 && <HillsideMotion id={scene.id} />}
-          {scene.id >= 9 && scene.id <= 12 && <MythMotion id={scene.id} />}
-          {scene.id >= 13 && <MatarikiMotion id={scene.id} source={src} />}
-          <SceneWeather id={scene.id} />
-          <CinematicShot id={scene.id} source={src} />
-          {(scene.id === 1 || scene.id === 5) && <SkyPassage id={scene.id} />}
-          {first && <OpeningMeteor />}
+          {memory && <>
+            <DecodedExposure file={memory.portrait.image} className="memory-exposure" near={near} />
+            <DecodedExposure file={story.scenes[0].portrait.image} className="memory-sky" near={near} />
+          </>}
+          <i className="shot-light" /><i className="shot-light-secondary" />
+          {current && <ParticleEngine />}
         </span>}
       </span>
     </span>
-    {current && <ParticleEngine running={animateFullArt && ![7, 8, 11, 12, 14, 15].includes(scene.id)} />}
   </span>
 
-  return <div className={'portrait-story' + (asksBeforeArt ? ' quest' : '')}>
-    {opener && <header className="portrait-heading">
-      <div className="chapter-line"><span className="rule" aria-hidden="true" />Chapter {chapter.numeral}
-        {first && <><span className="chapter-dot" aria-hidden="true">✦</span>{chapter.name}</>}</div>
-      {first ? <h1>One Sky,{' '}<br /><em>Many Stories</em></h1> : <h2>{chapter.name}</h2>}
-    </header>}
-    <p className="passage portrait-passage">{portraitBeats(scene).map((part, index) =>
-      <span className="reading-beat" data-beat={index + 1} key={index}>
-        {!index && !asksBeforeArt && art}
-        {scene.id === 8 && index === 1 && <span ref={lens} className="lens-field">
-          <DecodedExposure file="telescope" className="telescope-view" near={near}
-            alt="Through the eyepiece, a few bright stars stand out among many fainter points of light." />
-        </span>}
-        <span className="beat-text">{part}</span>
-        {!index && asksBeforeArt && art}
-      </span>)}</p>
-    {scene.id === 20 && <div className="portrait-end" aria-label="End of the story">✦</div>}
-  </div>
+  // The farewell samples the portrait the reader has already loaded,
+  // including its preview if the full image is temporarily unavailable.
+  const displayed = loadedSource === src ? src : waiting ? previewURL : undefined
+  const closingSky = scene.effect === 'ending' && near && !bothFailed ? displayed : undefined
+  return <ScenePage scene={scene} art={art} closingSky={closingSky} />
 }

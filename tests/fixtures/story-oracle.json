@@ -1,0 +1,231 @@
+{
+  "title": "Two Blades, Two Paths",
+  "subtitle": "Beyond Number One",
+  "chapters": [
+    {
+      "numeral": "I",
+      "name": "Two Different Paths"
+    },
+    {
+      "numeral": "II",
+      "name": "Number One or One of a Kind?"
+    },
+    {
+      "numeral": "III",
+      "name": "The Tournament"
+    },
+    {
+      "numeral": "IV",
+      "name": "Water and Fire"
+    },
+    {
+      "numeral": "V",
+      "name": "Beyond Number One"
+    }
+  ],
+  "wordCount": 594,
+  "scenes": [
+    {
+      "id": 1,
+      "text": "Between a quiet valley and a high mountain stood an old sword school. Two young sword fighters, Sako and Mine, trained there every day. They were good friends, but their dreams were different.",
+      "beats": [
+        "Between a quiet valley and a high mountain stood an old sword school. Two young sword fighters, Sako and Mine, trained there every day. They were good friends, but their dreams were different."
+      ],
+      "score": null,
+      "effect": "establish"
+    },
+    {
+      "id": 2,
+      "text": "Every morning, Sako practiced the same forms. She moved slowly and carefully, like water flowing through a valley. “I want to be better than I was yesterday,” she said.",
+      "beats": [
+        "Every morning, Sako practiced the same forms. She moved slowly and carefully, like water flowing through a valley. “I want to be better than I was yesterday,” she said."
+      ],
+      "score": null,
+      "effect": "water"
+    },
+    {
+      "id": 3,
+      "text": "Mine trained with many different opponents. He was faster and stronger than most of the other students. “I want to be better than everyone else. I want to be the best!” he said.",
+      "beats": [
+        "Mine trained with many different opponents. He was faster and stronger than most of the other students. “I want to be better than everyone else. I want to be the best!” he said."
+      ],
+      "score": null,
+      "effect": "fire"
+    },
+    {
+      "id": 4,
+      "text": "Sako made small wooden machines to study movement. Mine designed new ways to win matches. Both worked hard, but they looked at the same problems in different ways.",
+      "beats": [
+        "Sako made small wooden machines to study movement. Mine designed new ways to win matches. Both worked hard, but they looked at the same problems in different ways."
+      ],
+      "score": null,
+      "effect": "workshop"
+    },
+    {
+      "id": 5,
+      "text": "One afternoon, they sat in the garden and drank tea. “Why do you practice the same forms every day?” Mine asked. “Isn’t there a faster way to get better?”",
+      "beats": [
+        "One afternoon, they sat in the garden and drank tea. “Why do you practice the same forms every day?” Mine asked. “Isn’t there a faster way to get better?”"
+      ],
+      "score": null,
+      "effect": "tea"
+    },
+    {
+      "id": 6,
+      "text": "“Don’t you want to be the strongest swordswoman in the world?” Mine asked. Sako smiled. “Not really. I want to be one of a kind, not number one.”",
+      "beats": [
+        "“Don’t you want to be the strongest swordswoman in the world?” Mine asked. Sako smiled. ",
+        "“Not really. I want to be one of a kind, not number one.”"
+      ],
+      "score": null,
+      "effect": "signature"
+    },
+    {
+      "id": 7,
+      "text": "“What’s more important than winning?” Mine asked. “Finding my own way,” Sako replied. “I don’t need to be better than everyone else. I want to become the best version of myself.”",
+      "beats": [
+        "“What’s more important than winning?” Mine asked. “Finding my own way,” Sako replied. “I don’t need to be better than everyone else. I want to become the best version of myself.”"
+      ],
+      "score": null,
+      "effect": "water"
+    },
+    {
+      "id": 8,
+      "text": "Mine finished his tea and stood up. “I’m faster than you. Let’s see which of us is stronger!” Sako laughed. “All right! Let’s meet at the tournament.”",
+      "beats": [
+        "Mine finished his tea and stood up. “I’m faster than you. Let’s see which of us is stronger!” Sako laughed. “All right! Let’s meet at the tournament.”"
+      ],
+      "score": null,
+      "effect": "challenge"
+    },
+    {
+      "id": 9,
+      "text": "The day of the tournament finally arrived. Students came from many different schools. Everyone wanted to win. The rules were simple: wooden swords, and three points to win a match.",
+      "beats": [
+        "The day of the tournament finally arrived. Students came from many different schools. Everyone wanted to win. The rules were simple: wooden swords, and three points to win a match."
+      ],
+      "score": null,
+      "effect": "arena"
+    },
+    {
+      "id": 10,
+      "text": "Mine won his first match easily. Then he won another. “He’s the fastest fighter in the tournament!” someone shouted. Mine smiled. His dream of becoming number one was getting closer.",
+      "beats": [
+        "Mine won his first match easily. Then he won another. “He’s the fastest fighter in the tournament!” someone shouted. Mine smiled. His dream of becoming number one was getting closer."
+      ],
+      "score": null,
+      "effect": "fire"
+    },
+    {
+      "id": 11,
+      "text": "Sako’s matches took longer. Some opponents were stronger than she was, but she stayed calm. Her movements were careful and precise. One by one, she won her matches.",
+      "beats": [
+        "Sako’s matches took longer. Some opponents were stronger than she was, but she stayed calm. Her movements were careful and precise. One by one, she won her matches."
+      ],
+      "score": null,
+      "effect": "water"
+    },
+    {
+      "id": 12,
+      "text": "At last, only two fighters remained. Sako and Mine stood in the middle of the arena. “Are you ready?” Mine asked. Sako smiled. “Of course. Let’s do our best.”",
+      "beats": [
+        "At last, only two fighters remained. Sako and Mine stood in the middle of the arena. ",
+        "“Are you ready?” Mine asked. Sako smiled. “Of course. Let’s do our best.”"
+      ],
+      "score": null,
+      "effect": "duel"
+    },
+    {
+      "id": 13,
+      "text": "The match began. Mine moved faster than the wind. Before Sako could react, he scored the first point. “See?” Mine said. “Speed is more important than form!”",
+      "beats": [
+        "The match began. Mine moved faster than the wind. Before Sako could react, he scored the first point. “See?” Mine said. “Speed is more important than form!”"
+      ],
+      "score": [
+        0,
+        1
+      ],
+      "effect": "duel"
+    },
+    {
+      "id": 14,
+      "text": "Mine scored again. Two points to zero. Sako took a deep breath. “I’m not as fast as you,” she said. “But the match isn’t over yet.”",
+      "beats": [
+        "Mine scored again. Two points to zero. Sako took a deep breath. ",
+        "“I’m not as fast as you,” she said. “But the match isn’t over yet.”"
+      ],
+      "score": [
+        0,
+        2
+      ],
+      "effect": "breath"
+    },
+    {
+      "id": 15,
+      "text": "Sako remembered all those quiet mornings. The more she practiced, the more natural her movements became. She stopped worrying about the score and trusted what she had learned. One point for Sako.",
+      "beats": [
+        "Sako remembered all those quiet mornings. ",
+        "The more she practiced, the more natural her movements became. She stopped worrying about the score and trusted what she had learned. One point for Sako."
+      ],
+      "score": [
+        1,
+        2
+      ],
+      "effect": "memory"
+    },
+    {
+      "id": 16,
+      "text": "Mine tried harder, but Sako remained calm. She was no longer trying to move faster than him. She was moving in her own way. Soon, the score was two to two.",
+      "beats": [
+        "Mine tried harder, but Sako remained calm. She was no longer trying to move faster than him. She was moving in her own way. Soon, the score was two to two."
+      ],
+      "score": [
+        2,
+        2
+      ],
+      "effect": "balance"
+    },
+    {
+      "id": 17,
+      "text": "For a moment, the arena became silent. Sako moved with the calmness of water. Everything she had learned came together. “Three points! Sako wins!” She lowered her sword and smiled.",
+      "beats": [
+        "For a moment, the arena became silent. Sako moved with the calmness of water. Everything she had learned came together. ",
+        "“Three points! Sako wins!” She lowered her sword and smiled."
+      ],
+      "score": [
+        3,
+        2
+      ],
+      "effect": "victory"
+    },
+    {
+      "id": 18,
+      "text": "Mine looked down at his wooden sword. “I was faster than you. I was stronger than you. So why did I lose?” Sako sat down beside him.",
+      "beats": [
+        "Mine looked down at his wooden sword. “I was faster than you. I was stronger than you. So why did I lose?” Sako sat down beside him."
+      ],
+      "score": null,
+      "effect": "quiet"
+    },
+    {
+      "id": 19,
+      "text": "“The more I understand my form, the freer I become,” Sako explained. “Winning is important, but it isn’t everything.” Mine thought for a moment. “Will you teach me?” Sako smiled. “Of course!”",
+      "beats": [
+        "“The more I understand my form, the freer I become,” Sako explained. ",
+        "“Winning is important, but it isn’t everything.” Mine thought for a moment. “Will you teach me?” Sako smiled. “Of course!”"
+      ],
+      "score": null,
+      "effect": "reconcile"
+    },
+    {
+      "id": 20,
+      "text": "The next morning, they began training together. Sako shared her forms, and Mine shared his new ideas. They didn’t have to become the same. They learned from each other. And together, they became stronger.",
+      "beats": [
+        "The next morning, they began training together. Sako shared her forms, and Mine shared his new ideas. They didn’t have to become the same. ",
+        "They learned from each other. And together, they became stronger."
+      ],
+      "score": null,
+      "effect": "ending"
+    }
+  ]
+}

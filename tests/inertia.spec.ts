@@ -1,6 +1,5 @@
 import { expect } from '@playwright/test';
 import { enterPainting, waitForPose } from './playback-harness';
-import { portraitDirections } from '../src/data/portrait';
 import { openBook, test, visitScene } from './reader-harness';
 
 declare global {
@@ -96,7 +95,7 @@ for (const timing of ['on PageDown', 'during its first forward movement'] as con
       await page.goto('./', { waitUntil: 'domcontentloaded' });
       await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loading');
       const chapter = await visitScene(page, 6);
-      const paragraph = chapter.locator('.beat-text');
+      const paragraph = chapter.locator('.beat-text').first();
       const paragraphTop = () => paragraph.evaluate(el => el.getBoundingClientRect().top);
       const initial = await paragraphTop();
       await page.evaluate(() => {
@@ -146,19 +145,42 @@ test('a completed camera keeps its final pose through a small viewport resize an
   await page.setViewportSize({ width: 393, height: 780 });
   await page.clock.install();
   await openBook(page);
-  const stage = await enterPainting(page, 12, .65);
+  const stage = await enterPainting(page, 12);
   await waitForPose(stage, .02);
   await page.clock.fastForward(5500);
   await expect(stage).toHaveAttribute('data-playback', 'complete');
   const camera = stage.locator('.camera');
   const settled = () => camera.evaluate(node => new DOMMatrixReadOnly(getComputedStyle(node).transform).a);
-  expect(await settled()).toBeCloseTo(portraitDirections[12].end, 5);
+  const finalScale = await settled();
+  expect(finalScale, 'The final face-off pose returns to the native framing').toBeCloseTo(1, 5);
   await page.setViewportSize({ width: 393, height: 842 });
   const y = await page.evaluate(() => scrollY);
   for (const target of [y + 16, y]) {
     await page.evaluate(top => scrollTo({ top, behavior: 'instant' }), target);
     await page.clock.runFor(100);
     await expect(stage).toHaveAttribute('data-playback', 'complete');
-    expect(await settled()).toBeCloseTo(portraitDirections[12].end, 5);
+    expect(await settled()).toBeCloseTo(finalScale, 5);
   }
+});
+
+test('reversing native input during a forward page scroll keeps the reader in control', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await openBook(page);
+  await visitScene(page, 14);
+  const start = await page.evaluate(() => scrollY);
+  await page.keyboard.press('PageDown');
+  await page.waitForFunction((y: number) => scrollY > y + 8, start, { polling: 'raf' });
+  await page.keyboard.press('PageUp');
+  const track = await page.evaluate(async () => {
+    const positions: number[] = [];
+    const until = performance.now() + 1100;
+    do {
+      await new Promise(requestAnimationFrame);
+      positions.push(scrollY);
+    } while (performance.now() < until);
+    return positions;
+  });
+  expect(Math.max(...track) - track[track.length - 1]).toBeGreaterThan(40);
+  expect(Math.min(...track)).toBeGreaterThan(0);
+  await expect(page.locator('.passage')).toHaveCount(20);
 });
