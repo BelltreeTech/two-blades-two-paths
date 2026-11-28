@@ -168,7 +168,12 @@ test('finishing a failed entry preserves a reader’s in-progress page scroll', 
   let release!: () => void
   const held = new Promise<void>(resolve => { release = resolve })
   let firstMove = 0
-  await page.exposeFunction('releaseDuringScroll', (y: number) => { firstMove = y; release() })
+  let linkAtFirstMove: string | undefined
+  await page.exposeFunction('releaseDuringScroll', (y: number, hash: string) => {
+    firstMove = y
+    linkAtFirstMove = hash
+    release()
+  })
   await page.route(entry, async route => { await held; await route.fulfill({ status: 503, body: '' }) })
   try {
     await page.reload({ waitUntil: 'commit' })
@@ -176,13 +181,19 @@ test('finishing a failed entry preserves a reader’s in-progress page scroll', 
     await expect(image).toHaveAttribute('src', /portrait\/preview\/06\.webp/)
     await image.evaluate(img => (img as HTMLImageElement).decode())
     await page.evaluate(() => {
+      // MobileSafari can complete the module before the finger lifts and
+      // scrollend is delivered. Preserve that order on every tested device.
+      window.addEventListener('scrollend', event => {
+        if (document.readyState !== 'complete') event.stopImmediatePropagation()
+      }, { capture: true })
       window.addEventListener('keydown', event => {
         if (!event.isTrusted || event.key !== 'PageDown') return
         const start = scrollY
         const onScroll = () => {
           if (scrollY <= start + 2) return
           window.removeEventListener('scroll', onScroll)
-          void (window as unknown as { releaseDuringScroll(y: number): Promise<void> }).releaseDuringScroll(scrollY)
+          const server = window as unknown as { releaseDuringScroll(y: number, hash: string): Promise<void> }
+          void server.releaseDuringScroll(scrollY, location.hash)
         }
         window.addEventListener('scroll', onScroll, { passive: true })
       }, { once: true })
@@ -195,6 +206,7 @@ test('finishing a failed entry preserves a reader’s in-progress page scroll', 
     await page.waitForLoadState('load')
     const loadedY = await page.locator('body').getAttribute('data-loaded-y')
     expect(Number(loadedY)).toBeGreaterThanOrEqual(firstMove - 1)
+    expect(linkAtFirstMove).toBe('')
     await expect(page).toHaveURL(/\?swipe$/)
   } finally {
     release()
