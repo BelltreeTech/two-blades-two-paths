@@ -1,3 +1,5 @@
+import { foregroundSpray } from './foregroundBranches'
+import { beamFan } from './valleySunbeams'
 import { lightShaft, petalFlight, swayDetail, windBank } from './springWind'
 import { paintOpeningDepth } from './openingDepth'
 import { paintSignatureRibbon } from './signatureRibbon'
@@ -92,6 +94,14 @@ function valley(ctx: CanvasRenderingContext2D, t: number, envelope: number, sour
   petalFlight(ctx, phase(t, .025, .80), [-28, 117], [287, 187], 41, 15, 11)
   petalFlight(ctx, phase(t, .12, .95), [-39, 419], [400, 560], 53, 36, 9)
 
+  // The lens travels beneath a nearer branch; its real outline wipes across
+  // the robes while the backlit valley remains visible between the blossoms.
+  const crossing = phase(t, .008, .88)
+  const bow = Math.sin(Math.PI * crossing)
+  foregroundSpray(ctx, source, 'path', -265 + 230 * bow, 367 + 123 * crossing,
+    267 + 54 * crossing, .40 - .64 * crossing, .95 * phase(t, .008, .19) * (1 - phase(t, .64, .88)))
+  beamFan(ctx, 181, 219, 211, 58, 2.93 - .28 * sky, .90 * openSky)
+
   if (!registered) {
     softLight(ctx, 58 + 28 * mist, 269 - 7 * mist, 65, 9, .19,
       '204,224,238', .60 * envelope * (1 - .45 * mist))
@@ -148,6 +158,17 @@ function signature(ctx: CanvasRenderingContext2D, t: number, source?: HTMLImageE
   petalFlight(ctx, breeze, [412, 18], [324, 101], 17, 15, 4)
   petalFlight(ctx, phase(t, .11, .68), [-28, 502], [163, 667], 33, 33, 5)
   lightShaft(ctx, 399, 380, 282, 31, 2.13 + .15 * breeze, .42 * Math.sin(Math.PI * breeze))
+  // The hair flower is echoed by two much closer drifting blooms. They
+  // cross the silk below her chin at different speeds and planes of focus.
+  const close = phase(t, .015, .82)
+  const fall = Math.sin(Math.PI * close)
+  foregroundSpray(ctx, source, 'flower', -58 + 474 * close, 447 + 110 * close - 24 * fall,
+    48 + 35 * close, -.6 + 2.7 * close, .91 * fall)
+  const second = phase(t, .19, .97)
+  foregroundSpray(ctx, source, 'flower', 28 + 353 * second, 579 - 69 * Math.sin(Math.PI * second),
+    91 - 33 * second, .35 - 2 * second, .82 * Math.sin(Math.PI * second))
+  const curl = phase(t, .03, .89)
+  swayDetail(ctx, source, [268, 366, 94, 163], -13 * Math.sin(2 * Math.PI * curl), true)
   paintSignatureRibbon(ctx, source, t)
 }
 

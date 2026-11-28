@@ -1,3 +1,4 @@
+import { beamFan } from './valleySunbeams'
 import { lightShaft, petalFlight, swayDetail, windBank } from './springWind'
 import { artworkCache } from './artworkCache'
 import { between } from './sceneTransition'
@@ -175,6 +176,13 @@ export function paintRiverPractice(ctx: CanvasRenderingContext2D, shot: string,
   lightShaft(ctx, 383, 419, 334, 63, 2.16 + .17 * breath, .69 * strength)
   lightShaft(ctx, 366, 421, 281, 19, 2.19 + .16 * breath, .62 * strength)
   ctx.restore()
+  // Project the open gallery onto the polished boards. The slanted bands
+  // widen toward the lens and cross the reflection behind Sako's stance.
+  ctx.save()
+  ctx.beginPath(); ctx.moveTo(393, 451); ctx.lineTo(267, 455); ctx.lineTo(232, 607)
+  ctx.lineTo(121, 640); ctx.lineTo(94, 698); ctx.lineTo(393, 698); ctx.closePath(); ctx.clip()
+  beamFan(ctx, 425 - 39 * breath, 395, 506, 157, 2.03 + .38 * breath, .94 * strength)
+  ctx.restore()
   petalFlight(ctx, between(progress, .06, .81), [401, 160], [283, 284], 26, 17, 6)
   petalFlight(ctx, between(progress, .24, .94), [416, 460], [248, 595], 25, 26, 3)
 
@@ -194,6 +202,10 @@ export function paintRiverPractice(ctx: CanvasRenderingContext2D, shot: string,
     ctx.fill()
     ctx.restore()
   }
+  // The end of Sako's loose hair catches the air spilling in from the valley.
+  // The narrower strands trail behind her fixed head and the line of her arm.
+  const hair = between(progress, .03, .87)
+  swayDetail(ctx, source, [66, 185, 77, 119], 11 * Math.sin(Math.PI * 2 * hair), true)
   reflection(ctx, progress)
   ctx.restore()
 }
