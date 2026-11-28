@@ -5,8 +5,10 @@ import { PortraitScene } from './PortraitScene'
 export const SceneRenderer = memo(function SceneRenderer({ scene, current, motion, priority }: { scene: Scene; current: boolean; motion: boolean; priority: number | null | undefined }) {
   const ref = useRef<HTMLElement>(null)
   const first = scene.id === 1
-  const [nearby, setNear] = useState(first)
-  const near = priority === null ? nearby : priority === scene.id
+  const [nearby, setNear] = useState(false)
+  // Keep the current painting while entry priority hands off to prefetch.
+  // The first observer delivery can come after the original has loaded.
+  const near = priority === null ? current || nearby : priority === scene.id
   const [visible, setVisible] = useState(first)
   const chapter = chapters[scene.chapter - 1]
   const chapterOpener = chapterOpeners.has(scene.id)

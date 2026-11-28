@@ -87,13 +87,16 @@ test('errors from an illustration and a different module leave the cinematic rea
   await expect(page.locator('#scene-20 .scene-image')).not.toHaveAttribute('src', /./)
 })
 
-test('a failed entry reopens the saved passage even when the initial link named another scene', async ({ page }) => {
+test('a failed entry reopens the saved passage even when the initial link named another scene', async ({ page, hasTouch }) => {
   const entry = await entryURL(page)
   for (const fragment of ['', '#scene-06']) {
     await page.goto('./?restore=' + (fragment ? 'linked' : 'cover') + fragment)
     await expect(page.locator('[data-current-scene]')).toHaveCount(1)
     await page.evaluate(() => document.fonts.ready)
     const words = page.locator('#scene-13 .beat-text').first()
+    // A reader's first gesture cancels pending alignment to the chapter link.
+    if (hasTouch) await page.touchscreen.tap(55, 145)
+    else await page.mouse.click(55, 145)
     await words.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await expect.poll(() => page.evaluate(() => history.state?.twoBladesReading?.scene)).toBe('scene-13')
     const before = await words.evaluate(el => el.getBoundingClientRect().top)

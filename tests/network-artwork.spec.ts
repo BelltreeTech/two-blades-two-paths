@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { deployPath, expectImageFailures, sceneAt, test } from './reader-harness'
+import { deployPath, expectImageFailures, sceneAt, test, visitScene } from './reader-harness'
 
 test('a slow chapter link shows its own preview while its original stays first', async ({ page }) => {
   const requested: string[] = []
@@ -43,12 +43,56 @@ test('a fast original never starts an extra preview when the waiting time elapse
     if (/\/(portrait\/preview|atmosphere)\/\d+\.webp/.test(request.url())) extra.push(request.url())
   })
   await page.goto('./#scene-20', { waitUntil: 'domcontentloaded' })
-  const scene = sceneAt(page, 20), image = scene.locator('.scene-image')
+  const scene = sceneAt(page, 20), image = scene.locator('.scene-image[data-fallback="false"]')
   await expect(image).toHaveAttribute('src', /portrait\/20\.webp$/)
   await image.evaluate(img => (img as HTMLImageElement).decode())
   await page.clock.runFor(800)
+  await expect(scene.locator('.closing-horizon')).toHaveAttribute('style', /portrait\/20\.webp/)
   await expect(scene.locator('.waiting-artwork')).toHaveCount(0)
   expect(extra).toEqual([])
+})
+
+test('the current original stays available while the prefetch observer is pending', async ({ page, hasTouch }) => {
+  // Hold only the positive-margin prefetch window. Viewport observations,
+  // real image transfers, decode, and the reader's scroll updates run normally.
+  await page.addInitScript(() => {
+    const ready = new Promise<void>(resolve =>
+      window.addEventListener('release-prefetch', () => resolve(), { once: true }))
+    window.IntersectionObserver = class extends IntersectionObserver {
+      observe(target: Element) {
+        if (parseFloat(this.rootMargin) > 0) void ready.then(() => super.observe(target))
+        else super.observe(target)
+      }
+    }
+  })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const originals: string[] = []
+  page.on('request', request => {
+    const file = new URL(request.url()).pathname.match(/\/portrait\/(\d+)\.webp$/)
+    if (file) originals.push(file[1])
+  })
+  await page.goto('./#scene-20', { waitUntil: 'domcontentloaded' })
+  const ending = sceneAt(page, 20)
+  // This reflection uses the original only once the load handler releases
+  // first-transfer priority and the cinematic reader still owns that image.
+  await expect(ending.locator('.closing-horizon')).toHaveAttribute('style', /portrait\/20\.webp/)
+  await ending.locator('.scene-image').evaluate(img => (img as HTMLImageElement).decode())
+  expect(new Set(originals)).toEqual(new Set(['20']))
+
+  // Give the reader control before moving away from the initial fragment.
+  if (hasTouch) await page.touchscreen.tap(55, 145)
+  else await page.mouse.click(55, 145)
+  const next = await visitScene(page, 10)
+  const image = next.locator('.scene-image')
+  await expect(image).toHaveAttribute('src', /portrait\/10\.webp$/)
+  await image.evaluate(img => (img as HTMLImageElement).decode())
+  await expect(ending.locator('.scene-image')).not.toHaveAttribute('src')
+  expect(new Set(originals)).toEqual(new Set(['20', '10']))
+
+  await page.evaluate(() => window.dispatchEvent(new Event('release-prefetch')))
+  await expect(sceneAt(page, 11).locator('.scene-image')).toHaveAttribute('src', /portrait\/11\.webp$/)
+  await expect(ending.locator('.scene-image')).not.toHaveAttribute('src')
+  await expect(sceneAt(page, 1).locator('.scene-image')).not.toHaveAttribute('src')
 })
 
 test('a delayed failure keeps the ending readable through its preview and recovery', async ({ page, baseURL }) => {
