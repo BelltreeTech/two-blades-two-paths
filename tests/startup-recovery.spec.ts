@@ -124,7 +124,10 @@ test('a failed entry reopens the saved passage even when the initial link named 
       if (fragment) await held
       await route.fulfill({ status: 503, body: '' })
     }, { times: 1 })
-    await page.route('**/portrait/' + scene + '.webp', route => route.fulfill({ status: 503, body: '' }), { times: 1 })
+    // An in-flight request from the outgoing document can arrive during reload.
+    // Keep the original unavailable until the restored document paints its fallback.
+    const original = '**/portrait/' + scene + '.webp'
+    await page.route(original, route => route.fulfill({ status: 503, body: '' }))
     try {
       await page.reload({ waitUntil: 'commit' })
       if (fragment) {
@@ -152,6 +155,7 @@ test('a failed entry reopens the saved passage even when the initial link named 
     await image.scrollIntoViewIfNeeded()
     await expect(image).toHaveAttribute('src', previewURL)
     await image.evaluate(img => (img as HTMLImageElement).decode())
+    await page.unroute(original)
   }
 })
 
