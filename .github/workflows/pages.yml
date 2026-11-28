@@ -1,6 +1,9 @@
 name: Publish GitHub Pages
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [publish-two-blades]
 
 permissions:
   contents: read
